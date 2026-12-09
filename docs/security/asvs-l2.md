@@ -98,9 +98,9 @@ Rules: keys come only from a cryptographic random source, never from code or the
 
 | From | To | Why | How |
 | --- | --- | --- | --- |
-| Browser | `<accounts>.vercel.app` | pages and forms | HTTPS only (HSTS) |
+| Browser | `sp-account.vercel.app` (prod), `sp-account-dev.vercel.app` (dev) | pages and forms | HTTPS only (HSTS) |
 | Vercel (`vercel.json` rewrite) | the API Lambda's Function URL | forwarding every path | HTTPS |
-| App back-ends (DaiBX API) | `<accounts>.vercel.app/oauth/token`, `/oauth/jwks` | swapping codes, fetching keys | HTTPS, HTTP Basic client secret |
+| App back-ends (DaiBX API) | `/oauth/token` and `/oauth/jwks` on the same address | swapping codes, fetching keys | HTTPS, HTTP Basic client secret |
 | API and scheduler Lambdas | each client's registered `backchannel_uri` | logout and erase messages | HTTPS, signed logout token, 2-second timeout inline |
 | API and scheduler Lambdas | Supabase session pooler, `ap-southeast-1` | the database | TLS `verify-full` |
 | API and scheduler Lambdas | `smtp.gmail.com` | sending email | TLS, app password |
@@ -137,7 +137,7 @@ That table is the allowlist. Outbound hosts come only from configuration (`DATAB
 
 ## Follow-ups
 
-1. **Give Accounts its own TOTP key** (closes D5). Add an `operator totp rekey` subcommand that opens every authenticator secret with the shared key and seals it again under a new key version kept only by Accounts, in one transaction. Then remove the shared version from Accounts' `TOTP_KEYS`, and remove `TOTP_KEYS` from DaiBX once T21 has dropped its credential columns. Deferred to its own spec, as `tasks.md` says.
+1. **Give Accounts its own TOTP key** (closes D5). Add an `operator totp rekey` subcommand that opens every authenticator secret with the shared key and seals it again under a new key version kept only by Accounts, in one transaction. Then remove the shared version from Accounts' `TOTP_KEYS`. DaiBX keeps its own `TOTP_KEYS`, which since api v1.11.0 seals only its sign-in requests, so after the rekey a leak of DaiBX's environment no longer exposes authenticator secrets. Deferred to its own spec, as `tasks.md` says.
 2. **Close the direct Function URL path** (closes D6). Options: CloudFront with an origin header in front of the Function URL, or a Function URL with `AWS_IAM` auth behind a signing proxy. Decide when Accounts gains a custom domain.
 3. **Token-endpoint lockout.** If the per-client block is ever triggered, key the client limit on client id plus the caller's address only, and rely on the client secret's 256 bits for the rest.
 
@@ -151,7 +151,7 @@ That table is the allowlist. Outbound hosts come only from configuration (`DATAB
 | 3.3.2 | 2 | Each cookie's `SameSite` fits its purpose | Met | `Lax` for all five: a sign-in that starts from an app arrives as a top-level navigation and must see the session; every state change is a form post that 3.5.1 checks separately |
 | 3.3.3 | 2 | Cookies use the `__Host-` prefix unless shared | Met | none are shared with an app |
 | 3.3.4 | 2 | Script-hidden values are `HttpOnly` and only sent by `Set-Cookie` | Met | every cookie is `HttpOnly`; the pages run no script at all |
-| 3.4.1 | 1 | HSTS is sent for at least a year, including subdomains | Met | Vercel sends a two-year policy on `*.vercel.app`; checked on the real address in T6 |
+| 3.4.1 | 1 | HSTS is sent for at least a year, including subdomains | Met | Vercel sends a two-year policy on `*.vercel.app`; `max-age=63072000; includeSubDomains; preload` checked on `sp-account.vercel.app` and `sp-account-dev.vercel.app` on 2026-12-09 |
 | 3.4.2 | 1 | CORS origins are fixed or allowlisted | Not applicable | no CORS headers are sent; apps call the token endpoint server-to-server |
 | 3.4.3 | 2 | A Content Security Policy is sent | Met | `default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`, with the app's origin added to `form-action` only on the page that finishes a sign-in: `src/core/middlewares/response_headers.rs` |
 | 3.4.4 | 2 | `X-Content-Type-Options: nosniff` is on every response | Met | `src/core/middlewares/response_headers.rs`; `the_health_answer_carries_every_security_header` |

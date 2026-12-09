@@ -73,7 +73,7 @@ The security log never holds passwords, tokens, codes, secrets or email addresse
 | Security log | 12 months, then deleted by the daily purge |
 | Lambda and scheduler logs in CloudWatch | 90 days in production, 30 in development |
 
-The purge is `accounts.purge_expired_auth_data()`, run daily at 03:23 UTC by Supabase's `pg_cron` in each environment (`ops/schedule-purge.sql`, run once per environment when it is deployed).
+The purge is `accounts.purge_expired_auth_data()`, run daily at 03:23 UTC by Supabase's `pg_cron` in each environment (`ops/schedule-purge.sql`, run once per environment as the database owner; scheduled on dev and prod on 2026-12-09).
 
 ## Erasure
 
