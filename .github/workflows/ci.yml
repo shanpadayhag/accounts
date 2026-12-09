@@ -132,3 +132,17 @@ jobs:
             target/release/operator
           if-no-files-found: error
           retention-days: 7
+
+  deploy-dev:
+    name: Deploy dev
+    needs: [check, audit, build]
+    if: startsWith(github.ref, 'refs/heads/release/')
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: dev
+      function-url: https://m3e6eauygyc2aeyr4io5mfo26e0havwh.lambda-url.ap-southeast-1.on.aws/
+    secrets:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
