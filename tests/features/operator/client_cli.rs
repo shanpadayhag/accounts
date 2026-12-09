@@ -3,16 +3,16 @@ use std::process::{Command, Output};
 use sqlx::PgPool;
 
 fn database_url(db_pool: &PgPool) -> String {
-    let connect_options = db_pool.connect_options();
-    format!(
-        "postgres://{}@{}:{}/{}",
-        connect_options.get_username(),
-        connect_options.get_host(),
-        connect_options.get_port(),
-        connect_options
-            .get_database()
-            .expect("the test pool should name its database"),
-    )
+    let server_url = std::env::var("DATABASE_URL").expect("the tests should have a DATABASE_URL");
+    let (server_address, _) = server_url
+        .rsplit_once('/')
+        .expect("DATABASE_URL should name a database");
+    let database_name = db_pool
+        .connect_options()
+        .get_database()
+        .expect("the test pool should name its database")
+        .to_owned();
+    format!("{server_address}/{database_name}")
 }
 
 pub fn run_operator(db_pool: &PgPool, cli_arguments: &[&str]) -> Output {
