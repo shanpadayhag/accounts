@@ -1,0 +1,128 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT authorization_codes.id, authorization_codes.client_id,\n                      authorization_codes.user_id, authorization_codes.accounts_session_id,\n                      authorization_codes.redirect_uri, authorization_codes.code_challenge,\n                      authorization_codes.nonce,\n                      extract(epoch FROM authorization_codes.auth_time)::int8 AS \"auth_time_unix_seconds!\",\n                      authorization_codes.used_at IS NOT NULL AS \"is_used!\",\n                      authorization_codes.expires_at <= now() AS \"is_expired!\",\n                      (accounts_sessions.revoked_at IS NULL\n                        AND accounts_sessions.created_at > now() - interval '30 days'\n                        AND accounts_sessions.last_seen_at > now() - interval '7 days') AS \"is_session_live!\"\n               FROM accounts.authorization_codes\n               JOIN accounts.accounts_sessions\n                 ON accounts_sessions.id = authorization_codes.accounts_session_id\n               WHERE authorization_codes.code_hash = $1\n               FOR UPDATE OF authorization_codes",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_codes",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "client_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_codes",
+            "name": "client_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_codes",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "accounts_session_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_codes",
+            "name": "accounts_session_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "redirect_uri",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_codes",
+            "name": "redirect_uri"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "code_challenge",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_codes",
+            "name": "code_challenge"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "nonce",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_codes",
+            "name": "nonce"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "auth_time_unix_seconds!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "is_used!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "is_expired!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "is_session_live!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "5683774f81ffe39d9829929ed2c7fb6761dc9a06406252bbeb65ac27a7abe769"
+}

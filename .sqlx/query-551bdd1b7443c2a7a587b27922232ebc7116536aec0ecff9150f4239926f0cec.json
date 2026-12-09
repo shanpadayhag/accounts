@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO accounts.pending_sign_in_alerts (id, user_id, signed_in_at, user_agent, sign_in_method)\n             VALUES ($1, $2, now(), $3, $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "551bdd1b7443c2a7a587b27922232ebc7116536aec0ecff9150f4239926f0cec"
+}

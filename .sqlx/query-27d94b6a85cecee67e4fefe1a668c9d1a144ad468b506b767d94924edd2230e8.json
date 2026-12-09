@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts.accounts_sessions\n             SET revoked_at = now(), revoked_reason = $2\n             WHERE revoked_at IS NULL\n               AND id IN (SELECT accounts_session_id FROM accounts.accounts_session_tokens WHERE token_hash = ANY($1))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "ByteaArray",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "27d94b6a85cecee67e4fefe1a668c9d1a144ad468b506b767d94924edd2230e8"
+}

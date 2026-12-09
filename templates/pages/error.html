@@ -1,0 +1,9 @@
+{% extends "layouts/auth.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block keyring %}{% endblock %}
+{% block content %}
+<img class="mark-big" src="/assets/accounts.svg" alt="">
+<h1 class="title">{{ title }}</h1>
+<p class="lede">{{ message }}</p>
+<p class="after"><a href="/account">Go to your account</a></p>
+{% endblock %}

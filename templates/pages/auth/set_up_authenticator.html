@@ -1,0 +1,25 @@
+{% extends "layouts/branded.html" %}
+{% block title %}Set up your authenticator{% endblock %}
+{% block content %}
+<h1 class="title">Set up your authenticator</h1>
+<p class="lede">Every sign-in asks for a code from an authenticator app, so a stolen password alone can't get in.</p>
+<section class="panel">
+<form class="stack" method="post" action="/sign-in/authenticator">
+{% include "partials/request_field.html" %}
+{% include "partials/form_error.html" %}
+<ol class="steps">
+<li>Open an authenticator app, such as 1Password, Google Authenticator or Authy.</li>
+<li>Scan this code, or type the key under it.</li>
+<li>Enter the 6-digit code the app shows.</li>
+</ol>
+<div class="qr">{{ qr_svg|safe }}</div>
+<p class="secret" aria-label="Setup key">{{ manual_entry_key }}</p>
+<hr class="divider">
+<div class="field">
+<label for="code">6-digit code</label>
+<input class="input input-code" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+</div>
+<button class="button button-wide" type="submit">Turn on</button>
+</form>
+</section>
+{% endblock %}

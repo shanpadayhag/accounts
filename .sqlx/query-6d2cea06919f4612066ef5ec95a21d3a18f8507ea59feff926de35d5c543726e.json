@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT accounts_sessions.id AS session_id, accounts_sessions.user_id, users.security_ref\n               FROM accounts.accounts_session_tokens\n               JOIN accounts.accounts_sessions ON accounts_sessions.id = accounts_session_tokens.accounts_session_id\n               JOIN accounts.users ON users.id = accounts_sessions.user_id\n               WHERE accounts_session_tokens.token_hash = $1\n                 AND accounts_session_tokens.kind = 'access'\n                 AND accounts_session_tokens.expires_at > now()\n                 AND accounts_sessions.revoked_at IS NULL\n                 AND accounts_sessions.last_seen_at > now() - make_interval(secs => $2::float8)\n                 AND accounts_sessions.created_at > now() - make_interval(secs => $3::float8)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "session_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.accounts_sessions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.accounts_sessions",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "security_ref",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.users",
+            "name": "security_ref"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Float8",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "6d2cea06919f4612066ef5ec95a21d3a18f8507ea59feff926de35d5c543726e"
+}

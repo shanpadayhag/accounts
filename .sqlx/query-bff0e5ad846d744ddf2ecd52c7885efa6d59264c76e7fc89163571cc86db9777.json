@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts.known_browsers\n             SET last_seen_at = now(), expires_at = now() + make_interval(secs => $3::float8)\n             WHERE user_id = $1 AND token_hash = $2 AND expires_at > now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bff0e5ad846d744ddf2ecd52c7885efa6d59264c76e7fc89163571cc86db9777"
+}

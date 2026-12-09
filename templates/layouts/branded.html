@@ -1,0 +1,3 @@
+{% extends "layouts/auth.html" %}
+{% block brand_link %}{% if let Some(brand) = brand %}<link rel="stylesheet" href="/brand/{{ brand.client_id }}.css">{% endif %}{% endblock %}
+{% block keyring %}{% include "partials/keyring.html" %}{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "layouts/account.html" %}
+{% block title %}Set up your new authenticator{% endblock %}
+{% block content %}
+<main class="auth-main">
+<h1 class="title">Set up your new authenticator</h1>
+<p class="lede">Until you enter a code from the new app, your old one keeps working.</p>
+<section class="panel">
+<form class="stack" method="post" action="/account/authenticator">
+{% include "partials/form_error.html" %}
+<ol class="steps">
+<li>Open the authenticator app on your new phone.</li>
+<li>Scan this code, or type the key under it.</li>
+<li>Enter the 6-digit code the app shows.</li>
+</ol>
+<div class="qr">{{ qr_svg|safe }}</div>
+<p class="secret" aria-label="Setup key">{{ manual_entry_key }}</p>
+<hr class="divider">
+<div class="field">
+<label for="code">6-digit code</label>
+<input class="input input-code" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+</div>
+<button class="button button-wide" type="submit">Replace authenticator</button>
+</form>
+</section>
+<p class="after"><a href="/account#authenticator">Keep the old one</a></p>
+</main>
+{% endblock %}

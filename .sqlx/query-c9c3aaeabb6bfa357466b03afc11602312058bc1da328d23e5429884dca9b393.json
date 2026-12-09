@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts.app_messages\n             SET failed_at = now(), attempts = attempts + 1, last_response_status = $2\n             WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c9c3aaeabb6bfa357466b03afc11602312058bc1da328d23e5429884dca9b393"
+}

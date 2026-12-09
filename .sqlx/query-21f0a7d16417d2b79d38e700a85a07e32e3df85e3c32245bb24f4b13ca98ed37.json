@@ -1,0 +1,198 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, display_name, brand_light, brand_ink_light, brand_text_light,\n                      brand_dark, brand_ink_dark, brand_text_dark, logo, secret_hash,\n                      CASE WHEN previous_secret_expires_at > now() THEN previous_secret_hash END\n                          AS live_previous_secret_hash,\n                      redirect_uris, redirect_uri_patterns, post_sign_out_uris, backchannel_uri,\n                      retired_at IS NOT NULL AS \"is_retired!\"\n               FROM accounts.clients\n               WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "brand_light",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "brand_light"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "brand_ink_light",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "brand_ink_light"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "brand_text_light",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "brand_text_light"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "brand_dark",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "brand_dark"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "brand_ink_dark",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "brand_ink_dark"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "brand_text_dark",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "brand_text_dark"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "logo",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "logo"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "secret_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "secret_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "live_previous_secret_hash",
+        "type_info": "Bytea",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "redirect_uris",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "redirect_uris"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "redirect_uri_patterns",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "redirect_uri_patterns"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "post_sign_out_uris",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "post_sign_out_uris"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "backchannel_uri",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "backchannel_uri"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "is_retired!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "21f0a7d16417d2b79d38e700a85a07e32e3df85e3c32245bb24f4b13ca98ed37"
+}

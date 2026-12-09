@@ -1,0 +1,16 @@
+{% extends "layouts/branded.html" %}
+{% block title %}Check your email{% endblock %}
+{% block content %}
+<h1 class="title">Check your email</h1>
+<p class="lede">We sent a link to <span class="email-badge">{{ email }}</span>. Open it to finish creating your account. It works for 24 hours.</p>
+<section class="panel">
+<form class="stack" method="post" action="/sign-up/verify/resend">
+{% include "partials/request_field.html" %}
+{% include "partials/form_notice.html" %}
+<input type="hidden" name="email" value="{{ email }}">
+<p class="hint">Nothing there after a few minutes? Check spam, or send a new link. Each new link replaces the last one.</p>
+<button class="button button-quiet button-wide" type="submit">Send a new link</button>
+</form>
+</section>
+<p class="after">Wrong address? <a href="/sign-up{% if let Some(brand) = brand %}?request={{ brand.request_id }}{% endif %}">Start again</a></p>
+{% endblock %}

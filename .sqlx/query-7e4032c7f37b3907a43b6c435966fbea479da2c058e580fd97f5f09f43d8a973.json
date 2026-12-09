@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO accounts.auth_challenges (id, user_id, purpose, token_hash, pending_totp_secret, expires_at)\n             VALUES ($1, $2, $3, $4, $5, now() + make_interval(secs => $6::float8))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "accounts.auth_challenge_purpose",
+            "kind": {
+              "Enum": [
+                "mfa_verify",
+                "mfa_setup",
+                "mfa_replace"
+              ]
+            }
+          }
+        },
+        "Bytea",
+        "Bytea",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7e4032c7f37b3907a43b6c435966fbea479da2c058e580fd97f5f09f43d8a973"
+}

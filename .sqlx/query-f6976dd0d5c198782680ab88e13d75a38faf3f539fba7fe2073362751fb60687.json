@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO accounts.app_messages (id, client_id, kind, subject, sid, next_attempt_at)\n               SELECT message_id, client_id, $3, $4, $5, now() + interval '1 minute'\n               FROM unnest($1::uuid[], $2::text[]) AS queued (message_id, client_id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "TextArray",
+        {
+          "Custom": {
+            "name": "accounts.app_message_kind",
+            "kind": {
+              "Enum": [
+                "logout",
+                "erase"
+              ]
+            }
+          }
+        },
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f6976dd0d5c198782680ab88e13d75a38faf3f539fba7fe2073362751fb60687"
+}

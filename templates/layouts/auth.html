@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}{% endblock %} · Accounts</title>
+<link rel="icon" href="/assets/accounts.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/accounts.css">
+{% block brand_link %}{% endblock %}
+</head>
+<body class="auth">
+<main class="auth-main">
+{% block keyring %}{% include "partials/keyring.html" %}{% endblock %}
+{% block content %}{% endblock %}
+</main>
+<footer class="auth-foot">
+<span>One account for DaiBX, Study Aid and Savings Tracker</span>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+</footer>
+</body>
+</html>

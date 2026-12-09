@@ -1,0 +1,13 @@
+{% extends "layouts/branded.html" %}
+{% block title %}Confirm your email{% endblock %}
+{% block content %}
+<h1 class="title">Confirm your email</h1>
+<p class="lede">One more step: confirm this address, then set up your authenticator.</p>
+<section class="panel">
+<form class="stack" method="post" action="/verify-email">
+{% include "partials/request_field.html" %}
+<input type="hidden" name="token" value="{{ token }}">
+<button class="button button-wide" type="submit">Confirm my email</button>
+</form>
+</section>
+{% endblock %}

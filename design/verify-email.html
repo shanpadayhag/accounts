@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Check your email · Accounts</title>
+<link rel="icon" href="/assets/accounts.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/accounts.css">
+<link rel="stylesheet" href="/design/brand/daibx.css">
+</head>
+<body class="auth">
+<main class="auth-main">
+<div class="keyring"><span class="keyring-home"><img src="/assets/accounts.svg" alt="">Accounts</span><img class="keyring-app" src="/assets/clients/daibx.svg" alt="DaiBX" data-current="true"><img class="keyring-app" src="/assets/clients/study-aid.svg" alt="Study Aid"><img class="keyring-app" src="/assets/clients/savings-tracker.svg" alt="Savings Tracker"></div>
+<h1 class="title">Check your email</h1>
+<p class="lede">We sent a link to <span class="email-badge">alex@example.com</span>. Open it on this device to finish creating your account. It works for 24 hours.</p>
+<section class="panel">
+<form class="stack" method="post" action="/sign-up/verify/resend">
+<input type="hidden" name="request" value="01938f0e-7c41-7a2b-9d55-3f1e8a6b2c90">
+<p class="hint">Nothing there after a few minutes? Check spam, or send a new link. Each new link replaces the last one.</p>
+<button class="button button-quiet button-wide" type="submit">Send a new link</button>
+</form>
+</section>
+<p class="after">Wrong address? <a href="/sign-up">Start again</a></p>
+</main>
+<footer class="auth-foot">
+<span>One account for DaiBX, Study Aid and Savings Tracker</span>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+</footer>
+</body>
+</html>

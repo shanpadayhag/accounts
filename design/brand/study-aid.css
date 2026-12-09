@@ -1,0 +1,5 @@
+:root {
+  --brand: light-dark(#dbb93e, #dbb93e);
+  --brand-ink: light-dark(#1d1700, #1d1700);
+  --brand-text: light-dark(#785c00, #e3c45e);
+}

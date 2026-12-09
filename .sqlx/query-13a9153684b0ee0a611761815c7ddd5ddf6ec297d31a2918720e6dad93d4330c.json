@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT app_messages.id, app_messages.client_id,\n                      app_messages.kind AS \"kind: AppMessageKind\",\n                      app_messages.subject, app_messages.sid, app_messages.attempts,\n                      clients.backchannel_uri\n               FROM accounts.app_messages\n               JOIN accounts.clients ON clients.id = app_messages.client_id\n               WHERE app_messages.id = ANY($1)\n                 AND app_messages.delivered_at IS NULL\n                 AND app_messages.failed_at IS NULL\n               ORDER BY app_messages.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "client_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "client_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind: AppMessageKind",
+        "type_info": {
+          "Custom": {
+            "name": "accounts.app_message_kind",
+            "kind": {
+              "Enum": [
+                "logout",
+                "erase"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "subject",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "subject"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "sid",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "sid"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "backchannel_uri",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "backchannel_uri"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "13a9153684b0ee0a611761815c7ddd5ddf6ec297d31a2918720e6dad93d4330c"
+}

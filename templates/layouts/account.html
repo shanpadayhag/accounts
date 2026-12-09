@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}{% endblock %} · Accounts</title>
+<link rel="icon" href="/assets/accounts.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/accounts.css">
+</head>
+<body>
+<header class="topbar">
+<a class="wordmark" href="/account"><img src="/assets/accounts.svg" alt="">Accounts</a>
+<div class="topbar-user">
+<span>{{ profile.email }}</span>
+<form method="post" action="/sign-out"><button class="button button-quiet button-small" type="submit">Sign out</button></form>
+</div>
+</header>
+{% block content %}{% endblock %}
+<footer class="auth-foot">
+<span>One account for DaiBX, Study Aid and Savings Tracker</span>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+</footer>
+</body>
+</html>

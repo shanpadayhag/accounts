@@ -1,0 +1,14 @@
+{% extends "layouts/branded.html" %}
+{% block title %}Confirm your new email{% endblock %}
+{% block content %}
+<h1 class="title">Confirm your new email</h1>
+<p class="lede">Your account's email will change from <span class="email-badge">{{ current_email }}</span> to <span class="email-badge">{{ new_email }}</span>.</p>
+<section class="panel">
+<form class="stack" method="post" action="/confirm-email">
+{% include "partials/form_error.html" %}
+<input type="hidden" name="token" value="{{ link_token }}">
+<p class="hint">From then on you sign in with the new address, in every app.</p>
+<button class="button button-wide" type="submit">Confirm new email</button>
+</form>
+</section>
+{% endblock %}

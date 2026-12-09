@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT users.id AS user_id, users.security_ref\n             FROM accounts.accounts_sessions\n             JOIN accounts.users ON users.id = accounts_sessions.user_id\n             WHERE accounts_sessions.id = $1\n               AND accounts_sessions.revoked_at IS NULL\n               AND accounts_sessions.created_at > now() - interval '30 days'\n               AND accounts_sessions.last_seen_at > now() - interval '7 days'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "security_ref",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.users",
+            "name": "security_ref"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "80652c002fa77bb01a3dd5814000d08e50b4dae36af385cff680405011ec8d87"
+}

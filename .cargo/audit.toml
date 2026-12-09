@@ -1,0 +1,7 @@
+[advisories]
+ignore = [
+    # libsqlite3-sys is in Cargo.lock only because sqlx lists its SQLite driver as optional.
+    # Accounts does not enable that driver, so the crate is never compiled (`cargo tree -i libsqlite3-sys` is empty).
+    # sqlx 0.9.0 still requires the affected version. Review by 2027-02-18.
+    "RUSTSEC-2026-0459",
+]

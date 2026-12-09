@@ -1,0 +1,18 @@
+{% extends "layouts/account.html" %}
+{% block title %}Save your new recovery codes{% endblock %}
+{% block content %}
+<main class="auth-main">
+<h1 class="title">Save your new recovery codes</h1>
+<p class="lede">Your old codes no longer work. Each of these signs you in once, and this is the only time they're shown.</p>
+<section class="panel print-keep">
+<h2 class="print-title visually-hidden">Accounts recovery codes</h2>
+<form class="stack" method="post" action="/account/recovery-codes/saved">
+<pre class="codes" aria-label="Recovery codes">{% for recovery_code in recovery_codes %}{{ recovery_code }}
+{% endfor %}</pre>
+<p class="hint">Copy them into your password manager. To print just the codes, use your browser's Print.</p>
+<label class="check"><input type="checkbox" name="saved" value="yes" required><span>I've saved these codes somewhere safe</span></label>
+<button class="button button-wide" type="submit">Back to your account</button>
+</form>
+</section>
+</main>
+{% endblock %}

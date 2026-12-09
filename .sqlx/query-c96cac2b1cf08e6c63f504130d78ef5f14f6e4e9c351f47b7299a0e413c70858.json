@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts.accounts_session_tokens SET grace_used_at = now() WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c96cac2b1cf08e6c63f504130d78ef5f14f6e4e9c351f47b7299a0e413c70858"
+}

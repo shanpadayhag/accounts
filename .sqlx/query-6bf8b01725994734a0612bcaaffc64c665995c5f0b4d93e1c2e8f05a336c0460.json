@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT client_grants.client_id\n             FROM accounts.client_grants\n             JOIN accounts.clients ON clients.id = client_grants.client_id\n             WHERE client_grants.user_id = $1\n               AND clients.retired_at IS NULL\n               AND client_grants.client_id IS DISTINCT FROM $2\n             ORDER BY client_grants.client_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "client_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.client_grants",
+            "name": "client_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "6bf8b01725994734a0612bcaaffc64c665995c5f0b4d93e1c2e8f05a336c0460"
+}

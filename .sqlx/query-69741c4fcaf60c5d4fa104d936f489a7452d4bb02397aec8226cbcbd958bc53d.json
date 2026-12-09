@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO accounts.authorization_codes\n                 (id, code_hash, client_id, user_id, accounts_session_id, redirect_uri,\n                  code_challenge, nonce, auth_time, expires_at)\n             SELECT $1, $2, $3, $4, accounts_sessions.id, $5, $6, $7, accounts_sessions.created_at,\n                    now() + make_interval(secs => $8::float8)\n             FROM accounts.accounts_sessions\n             WHERE accounts_sessions.id = $9",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Float8",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "69741c4fcaf60c5d4fa104d936f489a7452d4bb02397aec8226cbcbd958bc53d"
+}

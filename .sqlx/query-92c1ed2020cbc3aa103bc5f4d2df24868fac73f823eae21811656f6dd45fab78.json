@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT totp_secret_encrypted AS sealed_totp_secret, totp_last_used_step AS last_used_step\n             FROM accounts.users\n             WHERE id = $1\n             FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sealed_totp_secret",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "accounts.users",
+            "name": "totp_secret_encrypted"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "last_used_step",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "accounts.users",
+            "name": "totp_last_used_step"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "92c1ed2020cbc3aa103bc5f4d2df24868fac73f823eae21811656f6dd45fab78"
+}

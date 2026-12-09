@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts.users\n             SET totp_secret_encrypted = $2,\n                 totp_last_used_step = $3,\n                 mfa_enabled_at = now(),\n                 updated_at = now()\n             WHERE id = $1 AND mfa_enabled_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f013c80e97c3db35f8b258f47df47ea60975899f0fe683a6a5bc92c5e6f20f5f"
+}

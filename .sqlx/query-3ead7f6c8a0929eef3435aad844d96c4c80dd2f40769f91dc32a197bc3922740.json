@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts.email_tokens SET used_at = now()\n             WHERE user_id = $1 AND purpose = $2 AND used_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "accounts.email_token_purpose",
+            "kind": {
+              "Enum": [
+                "verify_email",
+                "password_reset",
+                "change_email"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3ead7f6c8a0929eef3435aad844d96c4c80dd2f40769f91dc32a197bc3922740"
+}

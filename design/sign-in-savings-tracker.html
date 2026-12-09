@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sign in to Savings Tracker · Accounts</title>
+<link rel="icon" href="/assets/accounts.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/accounts.css">
+<link rel="stylesheet" href="/design/brand/savings-tracker.css">
+</head>
+<body class="auth">
+<main class="auth-main">
+<div class="keyring"><span class="keyring-home"><img src="/assets/accounts.svg" alt="">Accounts</span><img class="keyring-app" src="/assets/clients/daibx.svg" alt="DaiBX"><img class="keyring-app" src="/assets/clients/study-aid.svg" alt="Study Aid"><img class="keyring-app" src="/assets/clients/savings-tracker.svg" alt="Savings Tracker" data-current="true"></div>
+<h1 class="title">Sign in to Savings Tracker</h1>
+<p class="lede">Use your Accounts email and password. You'll go straight back to Savings Tracker.</p>
+<section class="panel">
+<form class="stack" method="post" action="/sign-in">
+<input type="hidden" name="request" value="01938f0e-7c41-7a2b-9d55-3f1e8a6b2c90">
+<div class="field">
+<label for="email">Email</label>
+<input class="input" id="email" name="email" type="email" autocomplete="username" required value="">
+</div>
+<div class="field">
+<div class="field-head"><label for="password">Password</label><a href="/forgot-password">Forgot it?</a></div>
+<input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+</div>
+<button class="button button-wide" type="submit">Sign in</button>
+</form>
+</section>
+<p class="after">New here? <a href="/sign-up">Create an account</a></p>
+</main>
+<footer class="auth-foot">
+<span>One account for DaiBX, Study Aid and Savings Tracker</span>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                   SELECT 1 FROM accounts.invites\n                   WHERE code_hash = $1 AND used_at IS NULL AND expires_at > now()\n               ) AS \"is_usable!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "is_usable!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "dbe2b27994d25cd63f6b5afcf06c8d3f721e67adb5eec7d6c520e8c548ed5423"
+}

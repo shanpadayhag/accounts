@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts.pending_sign_in_alerts\n             SET next_attempt_at = now() + make_interval(secs => $2::float8)\n             WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fa8a48cfc18a283ebedfa162438494be747d2972787c9f82148841e20ea7e3af"
+}

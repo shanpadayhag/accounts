@@ -1,0 +1,19 @@
+{% extends "layouts/branded.html" %}
+{% block title %}Use a recovery code{% endblock %}
+{% block content %}
+<h1 class="title">Use a recovery code</h1>
+<p class="lede">Enter one of the 10 codes you saved when you set up your authenticator. Each code works once.</p>
+<section class="panel">
+<form class="stack" method="post" action="/sign-in/recovery-code">
+{% include "partials/request_field.html" %}
+{% include "partials/form_error.html" %}
+<div class="field">
+<label for="recovery">Recovery code</label>
+<input class="input input-mono" id="recovery" name="recovery_code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required aria-describedby="recovery-hint">
+<p class="hint" id="recovery-hint">Dashes and capitals don't matter. After you sign in, set up your authenticator again.</p>
+</div>
+<button class="button button-wide" type="submit">Continue</button>
+</form>
+</section>
+<p class="after">Have your authenticator? <a href="/sign-in/code{% if let Some(brand) = brand %}?request={{ brand.request_id }}{% endif %}">Enter a code instead</a></p>
+{% endblock %}

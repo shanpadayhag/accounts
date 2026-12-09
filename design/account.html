@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Your account · Accounts</title>
+<link rel="icon" href="/assets/accounts.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/accounts.css">
+</head>
+<body>
+<header class="topbar">
+<a class="wordmark" href="/account"><img src="/assets/accounts.svg" alt="">Accounts</a>
+<div class="topbar-user">
+<span>alex@example.com</span>
+<form method="post" action="/sign-out"><button class="button button-quiet button-small" type="submit">Sign out</button></form>
+</div>
+</header>
+<div class="account">
+<nav class="account-nav" aria-label="Account sections">
+<a href="#profile">Profile</a>
+<a href="#email">Email</a>
+<a href="#password">Password</a>
+<a href="#authenticator">Authenticator</a>
+<a href="#recovery-codes">Recovery codes</a>
+<a href="#devices">Devices</a>
+<a href="#apps">Apps</a>
+<a class="nav-danger" href="#delete">Delete account</a>
+</nav>
+<main class="account-body">
+<div class="account-head">
+<h1 class="title">Your account</h1>
+<p class="lede">One sign-in for DaiBX, Study Aid and Savings Tracker. Changes here apply in every app.</p>
+</div>
+<div class="notice notice-success" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-4.9"/></svg><p>Name saved. Apps show it from your next sign-in.</p></div>
+<section class="section" id="profile">
+<div class="section-head"><h2>Profile</h2><p>The name apps use to greet you.</p></div>
+<form class="stack" method="post" action="/account/name">
+<div class="field">
+<label for="name">Name</label>
+<input class="input" id="name" name="name" autocomplete="name" value="Alex Rivera" required>
+</div>
+<div class="actions"><button class="button" type="submit">Save name</button></div>
+</form>
+</section>
+<section class="section" id="email">
+<div class="section-head"><h2>Email</h2><p>You sign in with it, and security alerts go to it.</p></div>
+<div class="stack">
+<div class="fact"><div><strong>alex@example.com</strong><span>Signs you in everywhere</span></div><span class="status">Verified</span></div>
+<form class="stack" method="post" action="/account/email">
+<div class="field">
+<label for="new-email">New email</label>
+<input class="input" id="new-email" name="email" type="email" autocomplete="email" required aria-describedby="new-email-hint">
+<p class="hint" id="new-email-hint">We'll send a link to the new address. Nothing changes until you open it.</p>
+</div>
+<div class="row-2">
+<div class="field">
+<label for="email-password">Current password</label>
+<input class="input" id="email-password" name="password" type="password" autocomplete="current-password" required>
+</div>
+<div class="field">
+<label for="email-code">Authenticator code</label>
+<input class="input input-mono" id="email-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+</div>
+</div>
+<div class="actions"><button class="button" type="submit">Send confirmation link</button></div>
+</form>
+</div>
+</section>
+<section class="section" id="password">
+<div class="section-head"><h2>Password</h2><p>Changing it signs you out on your other devices, in every app.</p></div>
+<form class="stack" method="post" action="/account/password">
+<input type="email" name="username" autocomplete="username" value="alex@example.com" hidden>
+<div class="row-2">
+<div class="field">
+<label for="password-password">Current password</label>
+<input class="input" id="password-password" name="password" type="password" autocomplete="current-password" required>
+</div>
+<div class="field">
+<label for="password-code">Authenticator code</label>
+<input class="input input-mono" id="password-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+</div>
+</div>
+<div class="field">
+<label for="new-password">New password</label>
+<input class="input" id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="15" maxlength="128" required aria-describedby="new-password-hint">
+<p class="hint" id="new-password-hint">15 to 128 characters. A few unrelated words make a strong one.</p>
+</div>
+<div class="actions"><button class="button" type="submit">Change password</button></div>
+</form>
+</section>
+<section class="section" id="authenticator">
+<div class="section-head"><h2>Authenticator</h2><p>Every sign-in on a new browser asks for a code from it.</p></div>
+<div class="stack">
+<div class="fact"><div><strong>Authenticator app</strong><span>Set up 23 Oct 2026</span></div><span class="status">On</span></div>
+<form class="stack" method="post" action="/account/authenticator/replace">
+<p class="hint">Got a new phone? Replace it here. Your old app stops working, and you're signed out on your other devices.</p>
+<div class="row-2">
+<div class="field">
+<label for="authenticator-password">Current password</label>
+<input class="input" id="authenticator-password" name="password" type="password" autocomplete="current-password" required>
+</div>
+<div class="field">
+<label for="authenticator-code">Authenticator code</label>
+<input class="input input-mono" id="authenticator-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+</div>
+</div>
+<div class="actions"><button class="button button-quiet" type="submit">Replace authenticator</button></div>
+</form>
+</div>
+</section>
+<section class="section" id="recovery-codes">
+<div class="section-head"><h2>Recovery codes</h2><p>For signing in when you don't have your authenticator.</p></div>
+<div class="stack">
+<div class="fact"><div><strong><span class="num">7</span> of <span class="num">10</span> codes left</strong><span>Make new ones before you run out</span></div></div>
+<form class="stack" method="post" action="/account/recovery-codes">
+<p class="hint">New codes replace all your old ones, used or not.</p>
+<div class="row-2">
+<div class="field">
+<label for="recovery-password">Current password</label>
+<input class="input" id="recovery-password" name="password" type="password" autocomplete="current-password" required>
+</div>
+<div class="field">
+<label for="recovery-code">Authenticator code</label>
+<input class="input input-mono" id="recovery-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+</div>
+</div>
+<div class="actions"><button class="button button-quiet" type="submit">Make new codes</button></div>
+</form>
+</div>
+</section>
+<section class="section" id="devices">
+<div class="section-head"><h2>Devices</h2><p>Browsers signed in to Accounts. Signing one out also signs it out of the apps it opened.</p></div>
+<ul class="list">
+<li><span class="device-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2.5 19h19"/></svg></span><span class="list-main"><strong>Safari on macOS<span class="tag">This browser</span></strong><span>Manila · active now</span></span><span></span></li>
+<li><span class="device-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg></span><span class="list-main"><strong>Safari on iPhone</strong><span>Manila · 2 days ago</span></span><form method="post" action="/account/devices/0193-a/sign-out"><button class="button button-quiet button-small" type="submit">Sign out</button></form></li>
+<li><span class="device-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2.5 19h19"/></svg></span><span class="list-main"><strong>Firefox on Windows</strong><span>Cebu · 9 days ago</span></span><form method="post" action="/account/devices/0193-b/sign-out"><button class="button button-quiet button-small" type="submit">Sign out</button></form></li>
+</ul>
+<form class="actions" method="post" action="/account/sign-out-everywhere">
+<button class="button button-quiet" type="submit">Sign out everywhere</button>
+<p class="hint">Ends every session on every device, here and in every app.</p>
+</form>
+</section>
+<section class="section" id="apps">
+<div class="section-head"><h2>Apps</h2><p>Apps you've signed in to with this account. Each keeps its own data.</p></div>
+<ul class="list">
+<li><img src="/assets/clients/daibx.svg" alt=""><span class="list-main"><strong>DaiBX</strong><span>First used 23 Oct 2026 · last used today</span></span><form method="post" action="/account/apps/daibx/sign-out"><button class="button button-quiet button-small" type="submit">Sign out of DaiBX</button></form></li>
+<li><img src="/assets/clients/study-aid.svg" alt=""><span class="list-main"><strong>Study Aid</strong><span>First used 2 Dec 2026 · last used 3 days ago</span></span><form method="post" action="/account/apps/study-aid/sign-out"><button class="button button-quiet button-small" type="submit">Sign out of Study Aid</button></form></li>
+</ul>
+</section>
+<section class="section section-danger" id="delete">
+<div class="section-head"><h2>Delete account</h2><p>Deletes your account at once, and erases your data in DaiBX and Study Aid. It can't be undone.</p></div>
+<form class="stack" method="post" action="/account/delete">
+<div class="row-2">
+<div class="field">
+<label for="delete-password">Current password</label>
+<input class="input" id="delete-password" name="password" type="password" autocomplete="current-password" required>
+</div>
+<div class="field">
+<label for="delete-code">Authenticator code</label>
+<input class="input input-mono" id="delete-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+</div>
+</div>
+<div class="field">
+<label for="confirm">Type <span class="typed">delete my account</span> to confirm</label>
+<input class="input" id="confirm" name="confirmation" autocomplete="off" spellcheck="false" pattern="delete my account" required>
+</div>
+<div class="actions"><button class="button button-danger" type="submit">Delete account</button></div>
+</form>
+</section>
+</main>
+</div>
+<footer class="auth-foot">
+<span>One account for DaiBX, Study Aid and Savings Tracker</span>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,112 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT authorization_requests.id, authorization_requests.client_id,\n                    clients.display_name AS client_display_name, clients.logo AS client_logo,\n                    authorization_requests.redirect_uri, authorization_requests.state,\n                    authorization_requests.nonce, authorization_requests.code_challenge\n             FROM accounts.authorization_requests\n             JOIN accounts.clients ON clients.id = authorization_requests.client_id\n             WHERE authorization_requests.id = $1\n               AND authorization_requests.expires_at > now()\n               AND clients.retired_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_requests",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "client_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_requests",
+            "name": "client_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "client_display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "client_logo",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.clients",
+            "name": "logo"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "redirect_uri",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_requests",
+            "name": "redirect_uri"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_requests",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "nonce",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_requests",
+            "name": "nonce"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "code_challenge",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.authorization_requests",
+            "name": "code_challenge"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2a1cd185cc3a1120f2dad72176d9be50ec3d82989d3a6624649dc86c4d7a979f"
+}

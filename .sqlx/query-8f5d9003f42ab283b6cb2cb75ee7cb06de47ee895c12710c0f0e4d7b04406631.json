@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, client_id, kind AS \"kind: AppMessageKind\", attempts, last_response_status,\n                      to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') AS \"created_at_utc!\",\n                      to_char(next_attempt_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') AS \"next_attempt_at_utc!\"\n               FROM accounts.app_messages\n               WHERE delivered_at IS NULL\n                 AND (failed_at IS NOT NULL) = $1\n               ORDER BY created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "client_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "client_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind: AppMessageKind",
+        "type_info": {
+          "Custom": {
+            "name": "accounts.app_message_kind",
+            "kind": {
+              "Enum": [
+                "logout",
+                "erase"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "last_response_status",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "accounts.app_messages",
+            "name": "last_response_status"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at_utc!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "next_attempt_at_utc!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "8f5d9003f42ab283b6cb2cb75ee7cb06de47ee895c12710c0f0e4d7b04406631"
+}

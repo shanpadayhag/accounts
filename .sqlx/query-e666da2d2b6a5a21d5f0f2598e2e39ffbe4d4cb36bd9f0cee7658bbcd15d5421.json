@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO accounts.email_tokens (id, user_id, purpose, token_hash, new_email, expires_at)\n             VALUES ($1, $2, $3, $4, lower($5), now() + make_interval(secs => $6::float8))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "accounts.email_token_purpose",
+            "kind": {
+              "Enum": [
+                "verify_email",
+                "password_reset",
+                "change_email"
+              ]
+            }
+          }
+        },
+        "Bytea",
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e666da2d2b6a5a21d5f0f2598e2e39ffbe4d4cb36bd9f0cee7658bbcd15d5421"
+}

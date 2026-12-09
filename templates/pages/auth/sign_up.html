@@ -1,0 +1,34 @@
+{% extends "layouts/branded.html" %}
+{% block title %}Create your account{% endblock %}
+{% block content %}
+<h1 class="title">Create your account</h1>
+<p class="lede">One account for DaiBX, Study Aid and Savings Tracker.{% if needs_invite %} Accounts is invite-only for now.{% endif %}</p>
+<section class="panel">
+<form class="stack" method="post" action="/sign-up">
+{% include "partials/request_field.html" %}
+{% include "partials/form_error.html" %}
+{% if needs_invite %}<div class="field">
+<label for="invite">Invite code</label>
+<input class="input input-mono" id="invite" name="invite_code" autocomplete="off" spellcheck="false" required aria-describedby="invite-hint" value="{{ invite_code }}">
+<p class="hint" id="invite-hint">From the email or message that invited you.</p>
+</div>{% endif %}
+<div class="field">
+<label for="name">Name</label>
+<input class="input" id="name" name="name" autocomplete="name" required value="{{ name }}">
+</div>
+<div class="field">
+<label for="email">Email</label>
+<input class="input" id="email" name="email" type="email" autocomplete="email" required value="{{ email }}">
+</div>
+<div class="field">
+<label for="password">Password</label>
+<input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="15" maxlength="128" required aria-describedby="password-hint">
+<p class="hint" id="password-hint">15 to 128 characters. A few unrelated words make a strong one.</p>
+</div>
+<label class="check"><input type="checkbox" name="age_confirmed" value="yes" required><span>I'm 16 or older</span></label>
+<label class="check"><input type="checkbox" name="terms_version" value="{{ terms_version }}" required><span>I agree to the <a href="/terms">terms</a> and the <a href="/privacy">privacy notice</a></span></label>
+<button class="button button-wide" type="submit">Create account</button>
+</form>
+</section>
+<p class="after">Already have an account? <a href="/sign-in{% if let Some(brand) = brand %}?request={{ brand.request_id }}{% endif %}">Sign in</a></p>
+{% endblock %}

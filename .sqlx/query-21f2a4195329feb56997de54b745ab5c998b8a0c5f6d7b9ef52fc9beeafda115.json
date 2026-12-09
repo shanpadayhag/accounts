@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts.auth_challenges\n               SET attempts = attempts + 1\n               WHERE token_hash = $1 AND purpose = $2 AND expires_at > now() AND attempts < $3\n               RETURNING id,\n                         user_id,\n                         purpose AS \"purpose: AuthChallengePurpose\",\n                         pending_totp_secret,\n                         attempts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.auth_challenges",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "accounts.auth_challenges",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "purpose: AuthChallengePurpose",
+        "type_info": {
+          "Custom": {
+            "name": "accounts.auth_challenge_purpose",
+            "kind": {
+              "Enum": [
+                "mfa_verify",
+                "mfa_setup",
+                "mfa_replace"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "accounts.auth_challenges",
+            "name": "purpose"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "pending_totp_secret",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "accounts.auth_challenges",
+            "name": "pending_totp_secret"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "attempts",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "accounts.auth_challenges",
+            "name": "attempts"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        {
+          "Custom": {
+            "name": "accounts.auth_challenge_purpose",
+            "kind": {
+              "Enum": [
+                "mfa_verify",
+                "mfa_setup",
+                "mfa_replace"
+              ]
+            }
+          }
+        },
+        "Int2"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "21f2a4195329feb56997de54b745ab5c998b8a0c5f6d7b9ef52fc9beeafda115"
+}

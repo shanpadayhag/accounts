@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts.clients\n             SET retired_at = now(), previous_secret_hash = NULL,\n                 previous_secret_expires_at = NULL, updated_at = now()\n             WHERE id = $1 AND retired_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4797fbb1e914862abd14159994e0ffe4089f329ea38e57f03e895b0960329b06"
+}

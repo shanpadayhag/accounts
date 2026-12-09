@@ -1,0 +1,55 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO accounts.security_events (id, event_type, subject_ref, ip, user_agent, details)\n             VALUES ($1, $2, $3, $4, $5, $6)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "accounts.security_event_type",
+            "kind": {
+              "Enum": [
+                "sign_up",
+                "email_verified",
+                "sign_in_succeeded",
+                "sign_in_failed",
+                "mfa_set_up",
+                "recovery_code_used",
+                "recovery_codes_regenerated",
+                "password_changed",
+                "password_reset_requested",
+                "password_reset_completed",
+                "email_changed",
+                "session_revoked",
+                "signed_out_everywhere",
+                "refresh_token_reuse_detected",
+                "invite_used",
+                "account_deleted",
+                "sign_in_alert_sent",
+                "sign_in_alert_failed",
+                "email_cap_reached",
+                "client_registered",
+                "client_changed",
+                "client_retired",
+                "code_issued",
+                "code_reuse_detected",
+                "id_token_issued",
+                "app_told_to_sign_out",
+                "app_told_to_erase",
+                "app_message_failed"
+              ]
+            }
+          }
+        },
+        "Uuid",
+        "Inet",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e2fdc8471df1c90bdfae7afbb91895e2eafcfc73c9b63498296f7186ea713891"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT max(ceil(extract(epoch FROM blocked_until - now())))::bigint AS \"blocked_seconds\"\n               FROM accounts.auth_throttles\n               WHERE key = ANY($1) AND blocked_until > now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "blocked_seconds",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f7cf38738190b8b389360ab766585cc9e2d1fcf0c7e14dccfa3e385949ed0c92"
+}

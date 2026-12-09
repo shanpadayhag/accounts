@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Use a recovery code · Accounts</title>
+<link rel="icon" href="/assets/accounts.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/accounts.css">
+<link rel="stylesheet" href="/design/brand/daibx.css">
+<link rel="stylesheet" href="/design/force-dark.css">
+</head>
+<body class="auth">
+<main class="auth-main">
+<div class="keyring"><span class="keyring-home"><img src="/assets/accounts.svg" alt="">Accounts</span><img class="keyring-app" src="/assets/clients/daibx.svg" alt="DaiBX" data-current="true"><img class="keyring-app" src="/assets/clients/study-aid.svg" alt="Study Aid"><img class="keyring-app" src="/assets/clients/savings-tracker.svg" alt="Savings Tracker"></div>
+<h1 class="title">Use a recovery code</h1>
+<p class="lede">Enter one of the 10 codes you saved when you set up your authenticator. Each code works once.</p>
+<section class="panel">
+<form class="stack" method="post" action="/sign-in/recovery-code">
+<input type="hidden" name="request" value="01938f0e-7c41-7a2b-9d55-3f1e8a6b2c90">
+<div class="field">
+<label for="recovery">Recovery code</label>
+<input class="input input-mono" id="recovery" name="recovery_code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required aria-describedby="recovery-hint">
+<p class="hint" id="recovery-hint">Dashes and capitals don't matter. After you sign in, set up your authenticator again.</p>
+</div>
+<button class="button button-wide" type="submit">Continue</button>
+</form>
+</section>
+<p class="after">Have your authenticator? <a href="/sign-in/code">Enter a code instead</a></p>
+</main>
+<footer class="auth-foot">
+<span>One account for DaiBX, Study Aid and Savings Tracker</span>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+</footer>
+</body>
+</html>

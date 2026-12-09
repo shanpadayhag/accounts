@@ -1,0 +1,17 @@
+{% extends "layouts/branded.html" %}
+{% block title %}Save your recovery codes{% endblock %}
+{% block content %}
+<h1 class="title">Save your recovery codes</h1>
+<p class="lede">If you lose your authenticator, each of these codes signs you in once. This is the only time they're shown.</p>
+<section class="panel print-keep">
+<h2 class="print-title visually-hidden">Accounts recovery codes</h2>
+<form class="stack" method="post" action="{{ continue_action }}">
+{% include "partials/request_field.html" %}
+<pre class="codes" aria-label="Recovery codes">{% for recovery_code in recovery_codes %}{{ recovery_code }}
+{% endfor %}</pre>
+<p class="hint">Copy them into your password manager. To print just the codes, use your browser's Print.</p>
+<label class="check"><input type="checkbox" name="saved" value="yes" required><span>I've saved these codes somewhere safe</span></label>
+<button class="button button-wide" type="submit">{% if let Some(brand) = brand %}Continue to {{ brand.display_name }}{% else %}Continue{% endif %}</button>
+</form>
+</section>
+{% endblock %}

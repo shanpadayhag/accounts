@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO accounts.known_browsers (id, user_id, token_hash, expires_at)\n             VALUES ($1, $2, $3, now() + make_interval(secs => $4::float8))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c412ffaa123eed51c883fd4db54cea26820b03676016cc5a92181dc6adfc7668"
+}

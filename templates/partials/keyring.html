@@ -1,0 +1,11 @@
+{% if let Some(brand) = brand %}<div class="keyring">
+<span class="keyring-home"><img src="/assets/accounts.svg" alt="">Accounts</span>
+<img class="keyring-app" src="/assets/clients/daibx.svg" alt="DaiBX"{% if brand.client_id == "daibx" %} data-current="true"{% endif %}>
+<img class="keyring-app" src="/assets/clients/study-aid.svg" alt="Study Aid"{% if brand.client_id == "study-aid" %} data-current="true"{% endif %}>
+<img class="keyring-app" src="/assets/clients/savings-tracker.svg" alt="Savings Tracker"{% if brand.client_id == "savings-tracker" %} data-current="true"{% endif %}>
+</div>{% else %}<div class="keyring keyring-neutral">
+<span class="keyring-home"><img src="/assets/accounts.svg" alt="">Accounts</span>
+<img class="keyring-app" src="/assets/clients/daibx.svg" alt="DaiBX">
+<img class="keyring-app" src="/assets/clients/study-aid.svg" alt="Study Aid">
+<img class="keyring-app" src="/assets/clients/savings-tracker.svg" alt="Savings Tracker">
+</div>{% endif %}
