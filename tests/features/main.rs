@@ -3,6 +3,7 @@ mod app_messages;
 mod auth;
 mod core;
 mod health;
+mod legal;
 mod oauth;
 mod operator;
 mod support;

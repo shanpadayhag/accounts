@@ -79,6 +79,7 @@ impl<'a> DeleteAccount<'a> {
             .execute(&mut *delete_transaction, deleted_user.id)
             .await?;
         delete_transaction.commit().await?;
+        tracing::info!(security_ref = %deleted_user.security_ref, "account deleted");
         self.deliver_app_messages
             .deliver_now_or_leave_queued(&queued_message_ids)
             .await;

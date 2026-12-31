@@ -19,7 +19,7 @@ use crate::core::middlewares::csrf_protection::require_same_origin_form;
 use crate::core::middlewares::response_headers::add_response_headers;
 use crate::core::state::AppState;
 use crate::features::auth::middlewares::renew_expired_access::renew_expired_access;
-use crate::features::{account, auth, health, oauth};
+use crate::features::{account, auth, health, legal, oauth};
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_REQUEST_BODY_BYTES: usize = 64 * 1024;
@@ -50,6 +50,7 @@ pub fn app(app_state: AppState) -> Router {
 
     Router::new()
         .merge(browser_routes)
+        .merge(legal::router::router())
         .nest("/health", health::router::router())
         .nest("/.well-known", oauth::router::discovery_router())
         .nest("/oauth", oauth::router::router())

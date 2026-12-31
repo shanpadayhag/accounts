@@ -1,11 +1,13 @@
 use std::env;
 
+use lettre::Address;
+
 use crate::core::config::smtp_settings::{SmtpSettings, SmtpSettingsError};
 use crate::core::security::id_token_keyring::{IdTokenKeyring, IdTokenKeyringError};
 use crate::core::security::totp_secret_cipher::{TotpKeyring, TotpKeyringError};
 
 pub const DEFAULT_HIBP_API_BASE_URL: &str = "https://api.pwnedpasswords.com";
-pub const DEFAULT_TERMS_VERSION: &str = "draft-2026-12";
+pub const DEFAULT_TERMS_VERSION: &str = "2027-01";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Deployment {
@@ -25,6 +27,7 @@ pub struct AppConfig {
     pub smtp_settings: SmtpSettings,
     pub open_signups: bool,
     pub terms_version: String,
+    pub contact_email: String,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -35,6 +38,8 @@ pub enum AppConfigError {
     InvalidDeployment,
     #[error("{0} is not a valid origin")]
     InvalidOrigin(String),
+    #[error("CONTACT_EMAIL must be one email address")]
+    InvalidContactEmail,
     #[error(transparent)]
     TotpKeyring(#[from] TotpKeyringError),
     #[error(transparent)]
@@ -66,6 +71,7 @@ impl AppConfig {
                 .is_some_and(|open_signups| open_signups.trim() == "true"),
             terms_version: read_optional_variable("TERMS_VERSION")
                 .unwrap_or_else(|| String::from(DEFAULT_TERMS_VERSION)),
+            contact_email: parse_contact_email(&read_required_variable("CONTACT_EMAIL")?)?,
         })
     }
 
@@ -94,6 +100,14 @@ pub fn parse_origin(origin_text: &str) -> Result<String, AppConfigError> {
         }
         _ => Err(AppConfigError::InvalidOrigin(trimmed_origin.to_owned())),
     }
+}
+
+pub fn parse_contact_email(contact_email_text: &str) -> Result<String, AppConfigError> {
+    contact_email_text
+        .trim()
+        .parse::<Address>()
+        .map(|contact_address| contact_address.to_string())
+        .map_err(|_| AppConfigError::InvalidContactEmail)
 }
 
 fn read_optional_variable(variable_name: &str) -> Option<String> {
@@ -138,6 +152,7 @@ pub mod test_support {
             },
             open_signups: false,
             terms_version: String::from("test-terms-1"),
+            contact_email: String::from("owner@accounts.test"),
         }
     }
 }
@@ -152,6 +167,16 @@ mod tests {
         assert_eq!(parse_deployment(" dev ").ok(), Some(Deployment::Dev));
         assert_eq!(parse_deployment("local").ok(), Some(Deployment::Local));
         assert!(parse_deployment("production").is_err());
+    }
+
+    #[test]
+    fn accepts_one_contact_address_and_refuses_anything_else() {
+        assert_eq!(
+            parse_contact_email(" owner@accounts.test ").expect("should parse"),
+            "owner@accounts.test"
+        );
+        assert!(parse_contact_email("owner").is_err());
+        assert!(parse_contact_email("Owner <owner@accounts.test>").is_err());
     }
 
     #[test]

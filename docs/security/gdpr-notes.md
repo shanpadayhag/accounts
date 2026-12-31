@@ -1,6 +1,6 @@
 # GDPR notes
 
-What personal data Accounts holds, why, where, for how long, and how it's deleted, including how deletion reaches the apps that use it. Accounts keeps no backups of its own.
+What personal data Accounts holds, why, where, for how long, and how it's deleted, including how deletion reaches the apps that use it. People read the same facts on `/privacy`. The kinds of data, companies and cookies there come from `src/features/legal/entities/privacy_notice.rs`, and a test fails when that list and the tables below differ.
 
 ## Who holds the data
 
@@ -17,6 +17,8 @@ The services below process data on the owner's behalf under their standard data 
 | Vercel | gives Accounts its public address and forwards every request to the Lambda | its global edge network; requests pass through and Vercel keeps its own short-lived request logs |
 | Google (Gmail SMTP) | sends every Accounts email: verification, reset and email-change links, and sign-in alerts | Google's infrastructure |
 | Have I Been Pwned | checks new passwords against known breaches | receives only the first 5 characters of the password's SHA-1, padded |
+| Cloudflare R2 | stores the nightly backup, encrypted before it arrives, in a private bucket shared with DaiBX's backup | Asia-Pacific |
+| GitHub Actions | makes each backup on a machine that is thrown away afterwards, and keeps no copy | wherever GitHub runs it |
 
 ## What's stored, and why
 
@@ -36,9 +38,11 @@ The services below process data on the owner's behalf under their standard data 
 | Known browsers: a hash of the `__Host-accounts_browser` cookie's token, and when it was first and last seen | telling a new browser from one the person has used before | legitimate interest in account security |
 | Pending sign-in alerts: the time, browser user agent and sign-in method of a new-browser sign-in | emailing the person about it | legitimate interest in account security |
 | Email links: a hash of the token, and the new address for an email change | verifying an address, resetting a password, confirming an email change | contract |
-| Throttle counters, keyed by the SHA-256 of an email address, by IP address, by app, or one overall email counter | slowing down guessing, and capping Accounts' emails at 100 a day | legitimate interest in security |
+| Throttle counters, keyed by the SHA-256 of an email address, by account id, by IP address, by app, or one overall email counter | slowing down guessing, and capping Accounts' emails at 100 a day | legitimate interest in security |
 | Invites: a hash of the code, and which account used it | invite-only sign-up | legitimate interest |
 | Security log: event type, time, IP address, user agent, the app involved, a few non-personal details | detecting and investigating account attacks | legitimate interest in security |
+| Nightly backup: the `accounts` schema and DaiBX's data in one encrypted file, without the rows of sessions, session tokens, sign-in requests, one-time codes, code steps, email links, remembered devices, throttle counters and pending alerts | bringing accounts back if the database is lost | legitimate interest in keeping accounts safe |
+| Technical logs: requests and faults at Vercel and in CloudWatch, and one `account deleted` line for each deletion, holding only the account's `security_ref` | finding faults, and erasing a deleted person again after a restore | legitimate interest; legal obligation for erasure |
 
 ### What each app receives
 
@@ -71,6 +75,7 @@ The security log never holds passwords, tokens, codes, secrets or email addresse
 | App messages | 30 days after delivery, then deleted by the daily purge. A message that failed for 7 days stays until the operator has dealt with it (see "Erasure") |
 | Pending sign-in alerts | sent, then deleted; one that still can't be sent after an hour is deleted and recorded in the security log |
 | Security log | 12 months, then deleted by the daily purge |
+| Nightly backup | 14 days, then deleted by the bucket's own rule within a day, so a deleted person is gone from every backup within 15 days |
 | Lambda and scheduler logs in CloudWatch | 90 days in production, 30 in development |
 
 The purge is `accounts.purge_expired_auth_data()`, run daily at 03:23 UTC by Supabase's `pg_cron` in each environment (`ops/schedule-purge.sql`, run once per environment as the database owner; scheduled on dev and prod on 2026-12-09).
@@ -86,7 +91,19 @@ Deleting the account on the account page (the password, a code and the words "de
 
 The `erase` message is the only thing that still names the deleted account (by its id, never by name or email) until it is delivered and then purged 30 days later. If one fails for 7 days, `cargo run --bin operator -- messages failed` lists it. The operator then fixes the app and deletes the person's data there by hand, which meets "without undue delay" for an outage longer than a week. The operator checks that list after every deploy and once a week.
 
-There's no grace period and no undo. Accounts keeps no backups, so nothing brings a deleted account back, and CloudWatch logs age out on their own schedule.
+There's no grace period and no undo. CloudWatch logs age out on their own schedule.
+
+**Backups.** The nightly backup is made by DaiBX's api repository (`.github/workflows/backup.yml`), because both schemas share one database. A deleted person stays in the backups made before the deletion until the last of them is deleted, within 15 days. Each deletion writes one CloudWatch line, `account deleted`, with only the `security_ref`. After a restore, the operator deletes again everyone those lines name (`ops/restore-backup.md` in that repository), so a backup never brings a deleted person back.
+
+## A copy of someone's data
+
+Anyone can ask by email for a copy of what Accounts keeps about them, and gets it within 30 days.
+
+1. Check that the request came from the address on the account. If it didn't, answer to that address and ask.
+2. As the database owner, run `psql "$DATABASE_URL" --no-psqlrc -At -v account_email='<address>' -f ops/export-person.sql > <file>.json`. It only reads.
+3. Send the file only to the address on the account, then delete it from the computer and from the sent mail.
+
+The file leaves out the password hash, the authenticator secret, the recovery code hashes, and the hashes and secrets behind sessions, links and codes: they are keys, not facts about the person, and would let someone in. Counters kept by IP address alone are left out too, because nothing says whose they are. Each app has its own export for its own data.
 
 ## The move from DaiBX
 
@@ -94,5 +111,5 @@ DaiBX's accounts, recovery codes, known browsers and account security log moved 
 
 ## Not yet offered
 
-- **Exporting account data** from Accounts.
+- **Exporting account data** with a button. People ask by email (see above).
 - **Notifications after other security changes**, such as an email when the password changes. Only a sign-in from a new browser sends an email today.

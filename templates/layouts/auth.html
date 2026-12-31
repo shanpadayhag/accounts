@@ -10,7 +10,7 @@
 {% block brand_link %}{% endblock %}
 </head>
 <body class="auth">
-<main class="auth-main">
+<main class="{% block main_class %}auth-main{% endblock %}">
 {% block keyring %}{% include "partials/keyring.html" %}{% endblock %}
 {% block content %}{% endblock %}
 </main>

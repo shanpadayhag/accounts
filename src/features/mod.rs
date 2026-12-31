@@ -11,6 +11,7 @@ pub mod email_tokens;
 pub mod health;
 pub mod invites;
 pub mod known_browsers;
+pub mod legal;
 pub mod oauth;
 pub mod password_policy;
 pub mod recovery_codes;

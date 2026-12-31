@@ -1,0 +1,52 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Terms{% endblock %}
+{% block main_class %}legal-main{% endblock %}
+{% block content %}
+<article class="legal">
+<header>
+<h1 class="title">Terms</h1>
+<p class="lede">The rules for using Accounts and the apps you sign in to with it, such as DaiBX and Study Aid. Version {{ terms_version }}.</p>
+</header>
+<section class="legal-section">
+<h2>Who this is between</h2>
+<p>You, and Shan Padayhag in the Philippines, who runs Accounts and its apps. “We” on this page means Shan. Write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> about anything here.</p>
+</section>
+<section class="legal-section">
+<h2>Who can have an account</h2>
+<ul>
+<li>You must be 16 or older.</li>
+<li>You need an invite. We can stop giving out invites at any time.</li>
+<li>One account is for one person. Keep your password, codes and recovery codes to yourself, and tell us if you think someone else has got in.</li>
+</ul>
+</section>
+<section class="legal-section">
+<h2>What isn’t allowed</h2>
+<ul>
+<li>Breaking the law, or keeping things here that break it.</li>
+<li>Keeping or sharing what you have no right to, such as someone else’s private data or work.</li>
+<li>Getting into anyone else’s account or data, or trying to.</li>
+<li>Overloading the service, or getting around its limits.</li>
+</ul>
+<p>If you find a security problem, tell us privately and give us time to fix it. Looking for one in your own account, without harming anyone, is fine.</p>
+</section>
+<section class="legal-section">
+<h2>What you put in is yours</h2>
+<p>Your cards, notes, files and everything else you add stay yours. You let us store and copy them only as far as we need to run the apps for you. What happens to your data is on the <a href="/privacy">privacy page</a>.</p>
+</section>
+<section class="legal-section">
+<h2>What you can expect from us</h2>
+<p>Accounts and its apps are free. One person runs them, so they come as they are, with no guarantee that they’ll always work, stay the same or never lose anything. Keep your own copy of anything you can’t afford to lose.</p>
+<p>As far as the law allows, we aren’t responsible for losses that come from using the apps or from not being able to. Nothing here takes away rights the law gives you.</p>
+</section>
+<section class="legal-section">
+<h2>Leaving</h2>
+<p>You can leave at any time with “Delete account” on your <a href="/account#delete">account page</a>. It erases your account and your data in every app, and it can’t be undone. Ask us for a copy first if you want one.</p>
+<p>We can close an account that breaks these rules. Unless waiting would harm someone or break the law, we’ll email you first and give you time to get a copy of your data. If we ever shut down an app, we’ll tell you by email at least 30 days before.</p>
+</section>
+<section class="legal-section">
+<h2>If these terms change</h2>
+<p>We’ll tell you by email at least 14 days before a change that matters to you, and the version at the top of this page will change. If you don’t agree, you can delete your account before then.</p>
+<p>The law of the Philippines applies. If you live somewhere else, you keep the protection your own law gives you.</p>
+</section>
+</article>
+{% endblock %}

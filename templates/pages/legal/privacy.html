@@ -1,0 +1,60 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Privacy{% endblock %}
+{% block main_class %}legal-main{% endblock %}
+{% block content %}
+<article class="legal">
+<header>
+<h1 class="title">Privacy</h1>
+<p class="lede">What Accounts keeps about you, why, where and for how long. Last changed on 1 January 2027.</p>
+</header>
+<section class="legal-section">
+<h2>Who is responsible</h2>
+<p>Shan Padayhag, in the Philippines, runs Accounts and the apps you sign in to with it, and is their data protection officer. Write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> about anything on this page.</p>
+<p>Shan can reach the database to keep it running, but reads what you wrote only when you ask, for example to fix a problem for you.</p>
+</section>
+<section class="legal-section">
+<h2>What is kept</h2>
+<dl class="legal-facts">
+{% for stored_item in stored_items %}<div class="legal-fact">
+<dt>{{ stored_item.what }}</dt>
+<dd>{{ stored_item.why }}.<br><strong>Kept:</strong> {{ stored_item.kept_for }}.</dd>
+</div>
+{% endfor %}</dl>
+<p>We need your account details, apps and sign-ins to give you the account you signed up for. We keep the security log, counts, known browsers, warnings, invites, backups and technical logs because we have a legitimate interest in keeping accounts safe and working. We keep the record of the terms because we must be able to show it.</p>
+</section>
+<section class="legal-section">
+<h2>What your apps get</h2>
+<p>When you sign in to an app, it gets your name, your email and whether you confirmed it, your account number, and when you signed in. It never gets your password, codes, IP address or devices from Accounts.</p>
+<p>Each app keeps its own data, and says so on its own page:</p>
+<ul>
+<li><a href="https://study-aid-00.vercel.app/privacy">Study Aid’s privacy page</a></li>
+<li>DaiBX’s page is being written. Until it’s up, write to us and we’ll tell you what DaiBX keeps.</li>
+</ul>
+</section>
+<section class="legal-section">
+<h2>Cookies</h2>
+<p>All of these are needed for signing in and keeping your account safe. There are no advertising or tracking cookies, and no analytics.</p>
+<dl class="legal-facts">
+{% for cookie in cookies %}<div class="legal-fact">
+<dt><span class="typed">{{ cookie.name }}</span></dt>
+<dd>It {{ cookie.purpose }}.<br><strong>Lasts:</strong> {{ cookie.lasts }}.</dd>
+</div>
+{% endfor %}</dl>
+</section>
+<section class="legal-section">
+<h2>Where it is and who handles it</h2>
+<p>These companies handle the data for us, and only to run Accounts:</p>
+<ul>
+{% for service_provider in service_providers %}<li><strong>{{ service_provider.name }}</strong> {{ service_provider.role }}.</li>
+{% endfor %}</ul>
+<p>That means your data leaves the Philippines. It is never sold, shared with advertisers or used to train AI.</p>
+</section>
+<section class="legal-section">
+<h2>Your rights</h2>
+<p>On your <a href="/account">account page</a> you can see and change your name and email, see your devices and apps, and delete your account. Deleting it erases you here at once and tells every app you used to erase you too. The security log stays, without your name. Backups are gone within 15 days.</p>
+<p>Write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> from the address on your account to get a copy of everything Accounts keeps about you, as a file other programs can read. You can also ask us to correct your data, or object to how it’s used. You’ll get an answer within 30 days.</p>
+<p>If the answer isn’t good enough, you can complain to the National Privacy Commission at <a href="https://privacy.gov.ph">privacy.gov.ph</a>, or to the data protection authority where you live.</p>
+<p>If your data is ever exposed in a way that could harm you, we’ll tell you and the Commission within 72 hours of finding out.</p>
+</section>
+</article>
+{% endblock %}

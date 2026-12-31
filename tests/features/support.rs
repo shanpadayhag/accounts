@@ -1,10 +1,12 @@
-use std::sync::Arc;
+use std::io::{self, Write};
+use std::sync::{Arc, Mutex, Once};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use accounts::app;
 use accounts::core::config::app_config::{AppConfig, Deployment};
 use accounts::core::config::smtp_settings::{SmtpSecurity, SmtpSettings};
 use accounts::core::http_client::build_http_client;
+use accounts::core::logging::build_json_log_subscriber;
 use accounts::core::mail_transport::build_mail_transport;
 use accounts::core::security::id_token_keyring::IdTokenKeyring;
 use accounts::core::security::totp::{totp_code_at_step, totp_step_at};
@@ -21,6 +23,9 @@ use data_encoding::BASE32_NOPAD;
 use serde::Deserialize;
 use sqlx::PgPool;
 use tower::ServiceExt;
+use tracing::subscriber::DefaultGuard;
+use tracing_subscriber::EnvFilter;
+use tracing_subscriber::fmt::MakeWriter;
 
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 const MAILPIT_API_URL: &str = "http://127.0.0.1:8025";
@@ -33,6 +38,7 @@ pub const TEST_ID_TOKEN_KEYS: &str = "k1:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE
 pub const APP_ORIGIN: &str = "http://localhost:9123";
 pub const TEST_TERMS_VERSION: &str = "test-terms-1";
 pub const STRONG_PASSWORD: &str = "violet lantern drifts past seven quiet docks";
+pub const TEST_CONTACT_EMAIL: &str = "owner@accounts.test";
 pub const TEST_CLIENT_IP: &str = "180.191.77.129";
 
 pub fn test_app_config() -> AppConfig {
@@ -56,6 +62,7 @@ pub fn test_app_config() -> AppConfig {
         },
         open_signups: false,
         terms_version: String::from(TEST_TERMS_VERSION),
+        contact_email: String::from(TEST_CONTACT_EMAIL),
     }
 }
 
@@ -77,10 +84,7 @@ pub async fn get(test_app: Router, path: &str) -> Response<Body> {
     let request = Request::get(path)
         .body(Body::empty())
         .expect("test request should build");
-    test_app
-        .oneshot(request)
-        .await
-        .expect("the app should answer")
+    send(test_app, request).await
 }
 
 pub async fn response_text(response: Response<Body>) -> String {
@@ -102,7 +106,68 @@ pub fn header_text<'a>(response: &'a Response<Body>, header_name: &str) -> &'a s
         .unwrap_or_default()
 }
 
+#[derive(Clone, Default)]
+pub struct CapturedLogs(Arc<Mutex<Vec<u8>>>);
+
+impl CapturedLogs {
+    pub fn text(&self) -> String {
+        String::from_utf8(self.0.lock().expect("the log buffer").clone())
+            .expect("logs should be UTF-8")
+    }
+
+    pub fn lines(&self) -> Vec<serde_json::Value> {
+        self.text()
+            .lines()
+            .map(|log_line| serde_json::from_str(log_line).expect("each line should be JSON"))
+            .collect()
+    }
+}
+
+impl Write for CapturedLogs {
+    fn write(&mut self, log_bytes: &[u8]) -> io::Result<usize> {
+        self.0
+            .lock()
+            .expect("the log buffer")
+            .extend_from_slice(log_bytes);
+        Ok(log_bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+impl<'writer> MakeWriter<'writer> for CapturedLogs {
+    type Writer = Self;
+
+    fn make_writer(&'writer self) -> Self::Writer {
+        self.clone()
+    }
+}
+
+fn keep_log_statements_listened_to() {
+    static BACKGROUND_LISTENER: Once = Once::new();
+    BACKGROUND_LISTENER.call_once(|| {
+        tracing::subscriber::set_global_default(build_json_log_subscriber(
+            EnvFilter::new("info"),
+            io::sink,
+        ))
+        .expect("nothing else sets the global log listener in tests");
+    });
+}
+
+pub fn capture_logs() -> (CapturedLogs, DefaultGuard) {
+    keep_log_statements_listened_to();
+    let captured_logs = CapturedLogs::default();
+    let subscriber_guard = tracing::subscriber::set_default(build_json_log_subscriber(
+        EnvFilter::new("info"),
+        captured_logs.clone(),
+    ));
+    (captured_logs, subscriber_guard)
+}
+
 pub async fn send(test_app: Router, request: Request<Body>) -> Response<Body> {
+    keep_log_statements_listened_to();
     test_app
         .oneshot(request)
         .await

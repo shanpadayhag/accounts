@@ -1,11 +1,12 @@
 use accounts::features::security_log::entities::security_event::SecurityEventType;
 use axum::http::StatusCode;
+use serde_json::Value;
 use sqlx::PgPool;
 
 use crate::account::support::{grant_both_apps, page_error, post_account_form, queued_messages};
 use crate::support::{
-    STRONG_PASSWORD, account_status, count_rows, find_set_cookie, next_totp_code, response_text,
-    set_cookie_headers, sign_up_with_authenticator,
+    STRONG_PASSWORD, account_status, capture_logs, count_rows, find_set_cookie, next_totp_code,
+    response_text, set_cookie_headers, sign_up_with_authenticator,
 };
 
 #[sqlx::test]
@@ -103,4 +104,46 @@ async fn the_wrong_confirmation_or_code_deletes_nothing(db_pool: PgPool) {
     );
     assert_eq!(count_rows(&db_pool, "users").await, 1);
     assert!(queued_messages(&db_pool).await.is_empty());
+}
+
+#[sqlx::test]
+async fn a_deletion_leaves_one_log_line_with_only_the_reference(db_pool: PgPool) {
+    let signed_in_person = sign_up_with_authenticator(&db_pool).await;
+    let security_ref: sqlx::types::Uuid =
+        sqlx::query_scalar("SELECT security_ref FROM accounts.users")
+            .fetch_one(&db_pool)
+            .await
+            .expect("the person should exist");
+    let (captured_logs, _subscriber_guard) = capture_logs();
+
+    post_account_form(
+        &db_pool,
+        "/account/delete",
+        &[
+            ("password", STRONG_PASSWORD),
+            ("code", &next_totp_code(&signed_in_person.totp_secret)),
+            ("confirmation", "delete my account"),
+        ],
+        &signed_in_person.session_cookies,
+    )
+    .await;
+
+    let deletion_lines: Vec<Value> = captured_logs
+        .lines()
+        .into_iter()
+        .filter(|log_line| log_line["message"] == "account deleted")
+        .collect();
+    assert_eq!(deletion_lines.len(), 1);
+    let mut field_names: Vec<&str> = deletion_lines[0]
+        .as_object()
+        .expect("a line should be an object")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    field_names.sort_unstable();
+    assert_eq!(
+        field_names,
+        ["level", "message", "security_ref", "target", "timestamp"]
+    );
+    assert_eq!(deletion_lines[0]["security_ref"], security_ref.to_string());
 }
