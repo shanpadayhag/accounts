@@ -43,7 +43,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install cargo-lambda
-        run: pip install --require-hashes --only-binary=:all: --requirement .github/cargo-lambda-requirements.txt
+        run: "pip install --require-hashes --only-binary :all: --requirement .github/cargo-lambda-requirements.txt"
 
       - name: Build
         env:
