@@ -5,6 +5,7 @@ use crate::core::state::AppState;
 use crate::features::account::data_sources::postgres::account_source::PostgresAccountSource;
 use crate::features::account::error::AccountError;
 use crate::features::email_tokens::actions::consume_email_token::ConsumeEmailToken;
+use crate::features::email_tokens::actions::retire_email_tokens::RetireEmailTokens;
 use crate::features::email_tokens::entities::email_token::EmailTokenPurpose;
 use crate::features::security_log::actions::record_security_event::RecordSecurityEvent;
 use crate::features::security_log::entities::security_event::{
@@ -15,6 +16,7 @@ use crate::features::users::actions::find_user_by_id::FindUserById;
 pub struct ConfirmEmailChange<'a> {
     db_pool: &'a PgPool,
     consume_email_token: ConsumeEmailToken,
+    retire_email_tokens: RetireEmailTokens,
     postgres_account_source: PostgresAccountSource,
     find_user_by_id: FindUserById,
     record_security_event: RecordSecurityEvent,
@@ -25,6 +27,7 @@ impl<'a> ConfirmEmailChange<'a> {
         Self {
             db_pool: &app_state.db_pool,
             consume_email_token: ConsumeEmailToken::new(),
+            retire_email_tokens: RetireEmailTokens::new(),
             postgres_account_source: PostgresAccountSource,
             find_user_by_id: FindUserById::new(),
             record_security_event: RecordSecurityEvent::new(),
@@ -57,6 +60,13 @@ impl<'a> ConfirmEmailChange<'a> {
         if !is_changed {
             return Err(AccountError::EmailTaken);
         }
+        self.retire_email_tokens
+            .execute(
+                &mut *confirm_transaction,
+                consumed_token.user_id,
+                EmailTokenPurpose::PasswordReset,
+            )
+            .await?;
         let changed_user = self
             .find_user_by_id
             .execute(&mut *confirm_transaction, consumed_token.user_id)

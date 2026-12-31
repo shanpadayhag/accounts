@@ -2,6 +2,11 @@ use sqlx::PgPool;
 
 use crate::core::request_context::RequestContext;
 use crate::core::state::AppState;
+use crate::features::app_messages::actions::deliver_app_messages::DeliverAppMessages;
+use crate::features::app_messages::actions::queue_app_messages::{
+    AppMessageAudience, QueueAppMessages,
+};
+use crate::features::app_messages::entities::app_message::AppMessageKind;
 use crate::features::auth::error::AuthError;
 use crate::features::security_log::actions::record_security_event::RecordSecurityEvent;
 use crate::features::security_log::entities::security_event::{
@@ -15,6 +20,8 @@ pub struct RefreshTokens<'a> {
     db_pool: &'a PgPool,
     renew_session: RenewSession,
     find_user_by_id: FindUserById,
+    queue_app_messages: QueueAppMessages,
+    deliver_app_messages: DeliverAppMessages<'a>,
     record_security_event: RecordSecurityEvent,
 }
 
@@ -24,6 +31,8 @@ impl<'a> RefreshTokens<'a> {
             db_pool: &app_state.db_pool,
             renew_session: RenewSession::new(),
             find_user_by_id: FindUserById::new(),
+            queue_app_messages: QueueAppMessages::new(),
+            deliver_app_messages: DeliverAppMessages::new(app_state),
             record_security_event: RecordSecurityEvent::new(),
         }
     }
@@ -43,7 +52,20 @@ impl<'a> RefreshTokens<'a> {
                 refresh_transaction.commit().await?;
                 Ok(session_tokens)
             }
-            SessionRenewal::ReuseDetected { user_id } => {
+            SessionRenewal::ReuseDetected {
+                user_id,
+                session_id,
+            } => {
+                let queued_message_ids = self
+                    .queue_app_messages
+                    .execute(
+                        &mut refresh_transaction,
+                        AppMessageAudience::EveryGrantedApp,
+                        user_id,
+                        AppMessageKind::Logout,
+                        Some(session_id),
+                    )
+                    .await?;
                 let reused_by_user = self
                     .find_user_by_id
                     .execute(&mut *refresh_transaction, user_id)
@@ -61,6 +83,9 @@ impl<'a> RefreshTokens<'a> {
                     )
                     .await?;
                 refresh_transaction.commit().await?;
+                self.deliver_app_messages
+                    .deliver_now_or_leave_queued(&queued_message_ids)
+                    .await;
                 Err(AuthError::NotSignedIn)
             }
             SessionRenewal::Refused => Err(AuthError::NotSignedIn),

@@ -3,9 +3,10 @@ use axum::http::StatusCode;
 use sqlx::PgPool;
 
 use crate::account::support::{page_error, post_account_form};
+use crate::auth::password_reset::{complete_reset, reset_link_token};
 use crate::support::{
     STRONG_PASSWORD, build_test_app, count_emails_after_a_pause, get, get_with_cookies,
-    latest_link_token, location, next_totp_code, recorded_event_types, response_text,
+    latest_link_token, location, next_totp_code, recorded_event_types, response_text, sign_in,
     sign_up_with_authenticator, unique_email, wrong_code_for,
 };
 
@@ -64,6 +65,39 @@ async fn a_new_email_gets_a_link_and_takes_over_only_once_confirmed(db_pool: PgP
         recorded_event_types(&db_pool, &new_email)
             .await
             .contains(&SecurityEventType::EmailChanged)
+    );
+}
+
+#[sqlx::test]
+async fn confirming_a_new_email_cancels_a_reset_link_sent_to_the_old_one(db_pool: PgPool) {
+    let signed_in_person = sign_up_with_authenticator(&db_pool).await;
+    let new_email = unique_email();
+    let old_reset_token = reset_link_token(&db_pool, &signed_in_person).await;
+    post_account_form(
+        &db_pool,
+        "/account/email",
+        &[
+            ("email", &new_email),
+            ("password", STRONG_PASSWORD),
+            ("code", &next_totp_code(&signed_in_person.totp_secret)),
+        ],
+        &signed_in_person.session_cookies,
+    )
+    .await;
+    let change_token = latest_link_token(&new_email, 1).await;
+    post_account_form(&db_pool, "/confirm-email", &[("token", &change_token)], "").await;
+
+    let reset_response = complete_reset(
+        &db_pool,
+        &old_reset_token,
+        "copper kettles hum beneath amber lanterns",
+    )
+    .await;
+
+    assert_eq!(reset_response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        location(&sign_in(&db_pool, &new_email, STRONG_PASSWORD, "").await),
+        "/sign-in/code"
     );
 }
 

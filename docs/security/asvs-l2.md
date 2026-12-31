@@ -26,7 +26,7 @@ Accounts never locks an account. It slows attackers down and answers `429` with 
 - **Email requests per IP address:** sign-up, password reset and verification resend share 10 an hour.
 - **All account emails:** at most 100 sent in 24 hours, under Gmail's limit of 500 a day for a personal account. The cap is read before any account lookup, so a full cap refuses known and unknown addresses alike, and only an email really sent counts.
 - **Throttle keys use the SHA-256 of the lowercased email**, so throttling behaves the same for real and unknown addresses.
-- **Client IP:** read from `x-vercel-forwarded-for`, which Vercel overwrites (`src/core/middlewares/client_ip.rs`). D6 covers a caller who skips Vercel.
+- **Client IP:** read from `x-vercel-forwarded-for`, which Vercel overwrites (`src/core/middlewares/client_ip.rs`). A caller who skips Vercel is refused, because only Vercel knows the origin secret (`src/core/middlewares/origin_secret.rs`; `only_calls_that_came_through_vercel_reach_a_page`).
 
 ### Context-specific words (6.1.2, 6.2.11)
 
@@ -128,18 +128,17 @@ That table is the allowlist. Outbound hosts come only from configuration (`DATAB
 - **D3 Session lifetimes (7.1.1).** 7 days idle and 30 days absolute, longer than NIST's AAL2 guidance; reasons under "Session lifetimes and concurrency".
 - **D4 Dev redirect patterns (10.4.1).** On dev only, a client may also list redirect patterns, so Vercel preview deployments of an app can sign in. A pattern matches only the app's own preview addresses (`a_dev_pattern_matches_only_its_own_apps_preview_addresses_and_prod_ignores_it`). Prod never matches a pattern, and the prod Lambda refuses to start while any client holds one (`src/features/clients/actions/refuse_patterns_in_prod.rs`).
 - **D5 Shared `TOTP_KEYS` during the move (11.1.1).** Authenticator secrets moved from DaiBX still open only with DaiBX's key, so Accounts holds the same `TOTP_KEYS` as DaiBX until follow-up 1 re-encrypts them under a key of Accounts' own. Until then, a leak of either service's environment exposes the key for both.
-- **D6 Direct Function URL calls (6.3.1).** Vercel's `vercel.json` rewrite can't add a request header, so unlike DaiBX the Lambda can't demand an origin secret, and a caller who finds the Function URL can set `x-vercel-forwarded-for` to any address. That caller can spread failures over made-up addresses and slip past the per-IP limits. The per-account limits (100 an hour), the per-client limit at the token endpoint, the 5-try code challenge and the daily email cap still hold, so an account can't be guessed faster than 100 tries an hour. Follow-up 2 tracks closing it.
 - **D7 TOTP drift window (6.5.5).** A code is accepted one 30-second step early or late, because phone clocks drift; each step still works only once.
 
 ## Known risks
 
-- **Per-client throttle at the token endpoint.** 100 wrong secrets an hour for one client id, from any addresses, block every code swap for that client for the rest of the hour, which stops new sign-ins to that app. Existing app sessions keep working. Accepted for now: a client id is public but the endpoint is only useful to the app's back-end, and the block is logged; follow-up 3 tracks a fix if it is ever used.
+None open. The two listed here until 2026-12-31, a direct call to the Function URL and a per-client block at the token endpoint, were closed in v1.0.2.
 
 ## Follow-ups
 
 1. **Give Accounts its own TOTP key** (closes D5). Add an `operator totp rekey` subcommand that opens every authenticator secret with the shared key and seals it again under a new key version kept only by Accounts, in one transaction. Then remove the shared version from Accounts' `TOTP_KEYS`. DaiBX keeps its own `TOTP_KEYS`, which since api v1.11.0 seals only its sign-in requests, so after the rekey a leak of DaiBX's environment no longer exposes authenticator secrets. Deferred to its own spec, as `tasks.md` says.
-2. **Close the direct Function URL path** (closes D6). Options: CloudFront with an origin header in front of the Function URL, or a Function URL with `AWS_IAM` auth behind a signing proxy. Decide when Accounts gains a custom domain.
-3. **Token-endpoint lockout.** If the per-client block is ever triggered, key the client limit on client id plus the caller's address only, and rely on the client secret's 256 bits for the rest.
+2. **Close the direct Function URL path.** Done in v1.0.2: Vercel adds a secret header from its own settings and the Lambda refuses calls without it.
+3. **Token-endpoint lockout.** Done in v1.0.2: wrong client secrets are counted per address only. The secret's 256 bits can't be guessed.
 
 ## V3 Web Frontend Security (items Accounts' pages touch)
 
@@ -181,7 +180,7 @@ That table is the allowlist. Outbound hosts come only from configuration (`DATAB
 | 6.2.10 | 2 | No forced periodic rotation | Met | a password stays valid until the person changes or resets it |
 | 6.2.11 | 2 | The context words are enforced | Met | refused at sign-up, change and reset: `new_password.rs` tests |
 | 6.2.12 | 2 | New passwords are checked against breached passwords | Met | Have I Been Pwned range API with padding (`src/features/password_policy/data_sources/hibp/`); `sign_up_refuses_a_password_found_in_breaches`. If it doesn't answer in 2 seconds, the local checks still apply and the skip is logged |
-| 6.3.1 | 1 | Brute-force controls are implemented as documented | Met, documented deviation (D6) | `src/features/throttling/`; `repeated_failures_are_throttled`, `wrong_codes_are_throttled_across_challenges`, `repeated_wrong_secrets_from_one_address_are_slowed_down` |
+| 6.3.1 | 1 | Brute-force controls are implemented as documented | Met | `src/features/throttling/`; `repeated_failures_are_throttled`, `wrong_codes_are_throttled_across_challenges`, `repeated_wrong_secrets_from_one_address_are_slowed_down` |
 | 6.3.2 | 1 | No default accounts | Met | accounts exist only through sign-up, invite-only unless open sign-ups are switched on; the operator CLI can't sign in |
 | 6.3.3 | 2 | Multi-factor authentication is required | Met | an authenticator is set up before first use; every sign-in needs a code or a remembered device created by a code |
 | 6.3.4 | 2 | No undocumented paths; strength is consistent | Met | "Sign-in paths" above |
@@ -217,11 +216,11 @@ That table is the allowlist. Outbound hosts come only from configuration (`DATAB
 | 7.3.2 | 2 | An absolute lifetime forces re-authentication | Met | 30 days, and a renewed refresh token never outlives it: `a_renewed_refresh_token_never_outlives_the_30_day_session` |
 | 7.4.1 | 1 | Ended sessions can't be used again | Met | `a_revoked_session_or_an_expired_access_token_is_refused` |
 | 7.4.2 | 1 | Deleting an account ends all its sessions | Met | sessions cascade with the user row, and every app is told to erase: `deleting_erases_the_account_at_once_and_tells_every_app_to_erase` |
-| 7.4.3 | 2 | Other sessions can be ended after an authentication factor changes | Met | automatic: a password change or authenticator replacement ends the other sessions everywhere; a reset ends all of them and forgets remembered devices |
+| 7.4.3 | 2 | Other sessions can be ended after an authentication factor changes | Met | automatic: a password change or authenticator replacement ends the other Accounts sessions and every session in every app, also those whose Accounts session is gone; a reset ends all of them and forgets remembered devices; `changing_the_password_keeps_this_browser_and_signs_out_every_app_and_the_others` |
 | 7.4.4 | 2 | Sign-out is easy to reach on every authenticated page | Met | a sign-out button in the header of every account page: `templates/layouts/account.html` |
 | 7.4.5 | 2 | Administrators can end a user's sessions or everyone's | Met | Accounts has no admin accounts; the operator runs `ops/end-account-sessions.sql` (with `-v account_email=…`) or `ops/end-all-sessions.sql`, which end the Accounts sessions and queue a logout for every app in the same transaction |
 | 7.5.1 | 2 | Changing security-relevant attributes needs full re-authentication | Met | email, password, recovery codes, authenticator and deletion need the password and a code: `new_codes_need_the_password_and_a_code`, `a_wrong_password_or_code_sends_nothing`, `the_wrong_confirmation_or_code_deletes_nothing` |
-| 7.5.2 | 2 | Users can see their sessions and end any after re-authenticating | Met | the account page's devices list; `signing_out_another_device_needs_the_password_and_ends_only_that_one`, `signing_out_everywhere_ends_every_session_and_tells_every_app` |
+| 7.5.2 | 2 | Users can see their sessions and end any after re-authenticating | Met | the account page's devices list, and "Sign out everywhere" for an app session whose Accounts session has run out; `signing_out_another_device_needs_the_password_and_ends_only_that_one`, `signing_out_everywhere_ends_every_session_and_tells_every_app` |
 | 7.6.1 | 2 | Relying-party and identity-provider sessions behave as documented | Met | "Single sign-on between Accounts and the apps" above; `oauth/end_session.rs`, `app_messages/delivery.rs` |
 | 7.6.2 | 2 | Sessions are created only by an explicit user action | Met | only a submitted code, a completed setup, or a password sign-in on a remembered device creates an Accounts session; an app's authorization request never creates one |
 

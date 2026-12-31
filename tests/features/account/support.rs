@@ -70,3 +70,9 @@ pub async fn queued_messages(db_pool: &PgPool) -> Vec<(String, String, Option<Uu
 pub async fn page_error(response: Response<Body>) -> String {
     crate::support::form_error(&response_text(response).await).replace("&#39;", "'")
 }
+
+pub fn logout_rows_for(session_id: Option<Uuid>) -> Vec<(String, String, Option<Uuid>)> {
+    ["daibx", "study-aid"]
+        .map(|client_id| (String::from(client_id), String::from("logout"), session_id))
+        .to_vec()
+}

@@ -40,48 +40,6 @@ impl PostgresAppMessageSource {
         .await
     }
 
-    pub async fn insert_for_granted_clients_per_session(
-        &self,
-        connection: &mut PgConnection,
-        user_id: Uuid,
-        session_ids: &[Uuid],
-    ) -> Result<Vec<Uuid>, sqlx::Error> {
-        if session_ids.is_empty() {
-            return Ok(Vec::new());
-        }
-        let granted_client_ids = sqlx::query_scalar!(
-            "SELECT client_grants.client_id
-             FROM accounts.client_grants
-             JOIN accounts.clients ON clients.id = client_grants.client_id
-             WHERE client_grants.user_id = $1 AND clients.retired_at IS NULL
-             ORDER BY client_grants.client_id",
-            user_id,
-        )
-        .fetch_all(&mut *connection)
-        .await?;
-        let (client_ids, sids): (Vec<String>, Vec<Uuid>) = granted_client_ids
-            .iter()
-            .flat_map(|client_id| {
-                session_ids
-                    .iter()
-                    .map(move |session_id| (client_id.clone(), *session_id))
-            })
-            .unzip();
-        let message_ids: Vec<Uuid> = client_ids.iter().map(|_| Uuid::now_v7()).collect();
-        sqlx::query!(
-            r#"INSERT INTO accounts.app_messages (id, client_id, kind, subject, sid, next_attempt_at)
-               SELECT message_id, client_id, 'logout', $4, sid, now() + interval '1 minute'
-               FROM unnest($1::uuid[], $2::text[], $3::uuid[]) AS queued (message_id, client_id, sid)"#,
-            &message_ids,
-            &client_ids,
-            &sids,
-            user_id,
-        )
-        .execute(&mut *connection)
-        .await?;
-        Ok(message_ids)
-    }
-
     pub async fn insert_for_clients(
         &self,
         connection: &mut PgConnection,

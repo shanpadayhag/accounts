@@ -116,8 +116,9 @@ impl ThrottleAttempt {
         )
     }
 
-    pub fn account_key_name(&self) -> String {
-        format!("{}:acct:{}", self.scope.key_prefix(), self.account_key)
+    pub fn account_key_name(&self) -> Option<String> {
+        (self.scope != ThrottleScope::ClientAuth)
+            .then(|| format!("{}:acct:{}", self.scope.key_prefix(), self.account_key))
     }
 
     pub fn ip_key(&self) -> Option<String> {
@@ -163,7 +164,7 @@ mod tests {
         );
         assert_eq!(
             throttle_attempt.account_key_name(),
-            format!("signin:acct:{account_key}")
+            Some(format!("signin:acct:{account_key}"))
         );
         assert_eq!(
             throttle_attempt.ip_key().as_deref(),
@@ -189,7 +190,7 @@ mod tests {
         assert!(
             code_entry_attempt
                 .account_key_name()
-                .starts_with("mfa:acct:")
+                .is_some_and(|key_name| key_name.starts_with("mfa:acct:"))
         );
         assert_ne!(
             email_send_key(EmailSendPurpose::VerifyEmail, "a@b.co"),

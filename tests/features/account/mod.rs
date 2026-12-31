@@ -4,4 +4,4 @@ mod email;
 mod page;
 mod password_and_authenticator;
 mod recovery_codes;
-mod support;
+pub(crate) mod support;

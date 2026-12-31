@@ -1,11 +1,10 @@
 use axum::http::StatusCode;
 use data_encoding::BASE32_NOPAD;
 use sqlx::PgPool;
-use uuid::Uuid;
 
 use crate::account::support::{
-    grant_both_apps, page_error, post_account_form, queued_messages, second_browser,
-    session_ids_newest_first,
+    grant_both_apps, logout_rows_for, page_error, post_account_form, queued_messages,
+    second_browser,
 };
 use crate::support::{
     STRONG_PASSWORD, account_status, build_test_app, cookie_pair, current_totp_code,
@@ -15,23 +14,8 @@ use crate::support::{
 
 const NEW_PASSWORD: &str = "copper kettles hum beneath amber lanterns";
 
-fn logout_rows_for(session_id: Uuid) -> Vec<(String, String, Option<Uuid>)> {
-    vec![
-        (
-            String::from("daibx"),
-            String::from("logout"),
-            Some(session_id),
-        ),
-        (
-            String::from("study-aid"),
-            String::from("logout"),
-            Some(session_id),
-        ),
-    ]
-}
-
 #[sqlx::test]
-async fn changing_the_password_keeps_this_browser_and_signs_out_the_others_everywhere(
+async fn changing_the_password_keeps_this_browser_and_signs_out_every_app_and_the_others(
     db_pool: PgPool,
 ) {
     let signed_in_person = sign_up_with_authenticator(&db_pool).await;
@@ -41,7 +25,6 @@ async fn changing_the_password_keeps_this_browser_and_signs_out_the_others_every
         &signed_in_person.recovery_codes[0],
     )
     .await;
-    let other_session_id = session_ids_newest_first(&db_pool).await[0];
     grant_both_apps(&db_pool).await;
 
     let response = post_account_form(
@@ -65,10 +48,7 @@ async fn changing_the_password_keeps_this_browser_and_signs_out_the_others_every
         account_status(&db_pool, &other_browser).await,
         StatusCode::SEE_OTHER
     );
-    assert_eq!(
-        queued_messages(&db_pool).await,
-        logout_rows_for(other_session_id)
-    );
+    assert_eq!(queued_messages(&db_pool).await, logout_rows_for(None));
     assert_eq!(
         location(&sign_in(&db_pool, &signed_in_person.email, NEW_PASSWORD, "").await),
         "/sign-in/code"
@@ -159,7 +139,7 @@ async fn start_replacement(
 }
 
 #[sqlx::test]
-async fn replacing_the_authenticator_swaps_the_secret_and_signs_out_the_others_everywhere(
+async fn replacing_the_authenticator_swaps_the_secret_and_signs_out_every_app_and_the_others(
     db_pool: PgPool,
 ) {
     let signed_in_person = sign_up_with_authenticator(&db_pool).await;
@@ -169,7 +149,6 @@ async fn replacing_the_authenticator_swaps_the_secret_and_signs_out_the_others_e
         &signed_in_person.recovery_codes[0],
     )
     .await;
-    let other_session_id = session_ids_newest_first(&db_pool).await[0];
     grant_both_apps(&db_pool).await;
     let (browser_cookies, new_secret) = start_replacement(
         &db_pool,
@@ -202,10 +181,7 @@ async fn replacing_the_authenticator_swaps_the_secret_and_signs_out_the_others_e
         account_status(&db_pool, &other_browser).await,
         StatusCode::SEE_OTHER
     );
-    assert_eq!(
-        queued_messages(&db_pool).await,
-        logout_rows_for(other_session_id)
-    );
+    assert_eq!(queued_messages(&db_pool).await, logout_rows_for(None));
     let old_code_response = post_account_form(
         &db_pool,
         "/account/recovery-codes",

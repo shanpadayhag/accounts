@@ -46,6 +46,7 @@ pub fn test_app_config() -> AppConfig {
         deployment: Deployment::Local,
         database_url: String::from("postgres://unused-in-tests"),
         app_origin: String::from(APP_ORIGIN),
+        origin_secret: None,
         totp_keyring: TotpKeyring::parse(TEST_TOTP_KEYS, "v1")
             .expect("test TOTP keyring should parse"),
         id_token_keyring: IdTokenKeyring::parse(TEST_ID_TOKEN_KEYS, "k1")

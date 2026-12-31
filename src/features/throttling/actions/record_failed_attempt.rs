@@ -23,19 +23,15 @@ impl<'a> RecordFailedAttempt<'a> {
         self.postgres_throttle_source
             .record_escalating_failure(self.db_pool, &throttle_attempt.account_ip_key())
             .await?;
-        self.postgres_throttle_source
-            .record_windowed_failure(
-                self.db_pool,
-                &throttle_attempt.account_key_name(),
-                LOOSE_FAILURE_LIMIT,
-                LOOSE_WINDOW_SECONDS,
-            )
-            .await?;
-        if let Some(ip_key) = throttle_attempt.ip_key() {
+        for windowed_key in throttle_attempt
+            .account_key_name()
+            .into_iter()
+            .chain(throttle_attempt.ip_key())
+        {
             self.postgres_throttle_source
                 .record_windowed_failure(
                     self.db_pool,
-                    &ip_key,
+                    &windowed_key,
                     LOOSE_FAILURE_LIMIT,
                     LOOSE_WINDOW_SECONDS,
                 )

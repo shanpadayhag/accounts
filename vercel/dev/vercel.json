@@ -1,7 +1,22 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    { "source": "/", "destination": "https://m3e6eauygyc2aeyr4io5mfo26e0havwh.lambda-url.ap-southeast-1.on.aws/" },
-    { "source": "/:path*", "destination": "https://m3e6eauygyc2aeyr4io5mfo26e0havwh.lambda-url.ap-southeast-1.on.aws/:path*" }
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "https://m3e6eauygyc2aeyr4io5mfo26e0havwh.lambda-url.ap-southeast-1.on.aws/$1",
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": {
+            "key": "x-accounts-origin-secret"
+          },
+          "args": "$ORIGIN_SECRET",
+          "env": [
+            "ORIGIN_SECRET"
+          ]
+        }
+      ]
+    }
   ]
 }

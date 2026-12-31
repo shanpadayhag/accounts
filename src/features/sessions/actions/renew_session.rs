@@ -12,7 +12,7 @@ use crate::features::sessions::error::SessionError;
 
 pub enum SessionRenewal {
     Renewed { session_tokens: IssuedSessionTokens },
-    ReuseDetected { user_id: Uuid },
+    ReuseDetected { user_id: Uuid, session_id: Uuid },
     Refused,
 }
 
@@ -69,6 +69,7 @@ impl RenewSession {
                 .await?;
             return Ok(SessionRenewal::ReuseDetected {
                 user_id: presented_token.user_id,
+                session_id: presented_token.session_id,
             });
         }
         self.postgres_session_source

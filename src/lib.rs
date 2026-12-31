@@ -16,6 +16,7 @@ use crate::core::assets::get_asset;
 use crate::core::error::answer_not_found;
 use crate::core::middlewares::client_ip::attach_client_ip;
 use crate::core::middlewares::csrf_protection::require_same_origin_form;
+use crate::core::middlewares::origin_secret::require_origin_secret;
 use crate::core::middlewares::response_headers::add_response_headers;
 use crate::core::state::AppState;
 use crate::features::auth::middlewares::renew_expired_access::renew_expired_access;
@@ -32,6 +33,10 @@ pub fn app(app_state: AppState) -> Router {
             REQUEST_TIMEOUT,
         ))
         .layer(DefaultBodyLimit::max(MAX_REQUEST_BODY_BYTES))
+        .layer(middleware::from_fn_with_state(
+            app_state.clone(),
+            require_origin_secret,
+        ))
         .layer(middleware::from_fn(attach_client_ip));
 
     let browser_routes = Router::new()

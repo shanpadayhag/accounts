@@ -3,6 +3,9 @@ use axum::body::Body;
 use axum::http::{Response, StatusCode};
 use sqlx::PgPool;
 
+use crate::account::support::{
+    grant_both_apps, logout_rows_for, queued_messages, session_ids_newest_first,
+};
 use crate::support::{
     account_status, build_test_app, cookie_value, find_set_cookie, get_with_cookies, location,
     recorded_event_types, refresh_cookie_only, response_text, run_statement, session_cookie_header,
@@ -191,8 +194,12 @@ async fn a_third_use_of_a_replaced_refresh_token_ends_the_session(db_pool: PgPoo
 }
 
 #[sqlx::test]
-async fn reusing_a_refresh_token_after_30_seconds_ends_the_session(db_pool: PgPool) {
+async fn reusing_a_refresh_token_after_30_seconds_ends_the_session_here_and_in_every_app(
+    db_pool: PgPool,
+) {
     let signed_in_person = sign_up_with_authenticator(&db_pool).await;
+    let session_id = session_ids_newest_first(&db_pool).await[0];
+    grant_both_apps(&db_pool).await;
     let old_refresh_cookie = refresh_cookie_only(&signed_in_person.session_cookies);
     let first_response = open_account_with(&db_pool, &old_refresh_cookie).await;
     let renewed_cookies = session_cookie_header(&set_cookie_headers(&first_response));
@@ -217,6 +224,10 @@ async fn reusing_a_refresh_token_after_30_seconds_ends_the_session(db_pool: PgPo
         recorded_event_types(&db_pool, &signed_in_person.email)
             .await
             .contains(&SecurityEventType::RefreshTokenReuseDetected)
+    );
+    assert_eq!(
+        queued_messages(&db_pool).await,
+        logout_rows_for(Some(session_id))
     );
 }
 

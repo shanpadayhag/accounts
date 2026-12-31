@@ -21,7 +21,7 @@ impl<'a> CheckAttemptAllowed<'a> {
         let mut checked_keys = vec![throttle_attempt.account_ip_key()];
         checked_keys.extend(throttle_attempt.ip_key());
         if !throttle_attempt.has_valid_remembered_device {
-            checked_keys.push(throttle_attempt.account_key_name());
+            checked_keys.extend(throttle_attempt.account_key_name());
         }
         match self
             .postgres_throttle_source
@@ -196,5 +196,26 @@ mod tests {
         };
 
         assert_eq!(retry_after(&db_pool, &code_entry_attempt).await, None);
+    }
+
+    #[sqlx::test]
+    async fn wrong_client_secrets_from_one_address_never_block_the_app_at_another(db_pool: PgPool) {
+        let client_attempt = |client_ip: &str| ThrottleAttempt {
+            scope: ThrottleScope::ClientAuth,
+            account_key: String::from("daibx"),
+            ..sign_in_attempt("unused@example.com", client_ip)
+        };
+
+        fail(&db_pool, &client_attempt("6.6.6.6"), LOOSE_FAILURE_LIMIT).await;
+
+        assert!(
+            retry_after(&db_pool, &client_attempt("6.6.6.6"))
+                .await
+                .is_some()
+        );
+        assert_eq!(
+            retry_after(&db_pool, &client_attempt("180.191.77.129")).await,
+            None
+        );
     }
 }

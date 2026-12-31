@@ -8,7 +8,10 @@ use crate::features::account::actions::confirm_identity::{
 };
 use crate::features::account::error::AccountError;
 use crate::features::app_messages::actions::deliver_app_messages::DeliverAppMessages;
-use crate::features::app_messages::actions::queue_app_messages::QueueAppMessages;
+use crate::features::app_messages::actions::queue_app_messages::{
+    AppMessageAudience, QueueAppMessages,
+};
+use crate::features::app_messages::entities::app_message::AppMessageKind;
 use crate::features::password_policy::actions::check_new_password::CheckNewPassword;
 use crate::features::password_policy::entities::new_password::PasswordContext;
 use crate::features::security_log::actions::record_security_event::RecordSecurityEvent;
@@ -95,10 +98,12 @@ impl<'a> ChangePassword<'a> {
             .await?;
         let queued_message_ids = self
             .queue_app_messages
-            .execute_for_ended_sessions(
+            .execute(
                 &mut change_transaction,
+                AppMessageAudience::EveryGrantedApp,
                 signed_in_user.id,
-                &ended_session_ids,
+                AppMessageKind::Logout,
+                None,
             )
             .await?;
         self.record_security_event

@@ -64,20 +64,6 @@ impl QueueAppMessages {
     }
 }
 
-impl QueueAppMessages {
-    pub async fn execute_for_ended_sessions(
-        &self,
-        connection: &mut PgConnection,
-        user_id: Uuid,
-        ended_session_ids: &[Uuid],
-    ) -> Result<Vec<Uuid>, AppMessageError> {
-        Ok(self
-            .postgres_app_message_source
-            .insert_for_granted_clients_per_session(connection, user_id, ended_session_ids)
-            .await?)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use sqlx::PgPool;
@@ -121,30 +107,6 @@ mod tests {
             .await
             .expect("retiring should succeed");
         user_id
-    }
-
-    #[sqlx::test]
-    async fn queues_a_logout_for_every_ended_session_at_every_live_app(db_pool: PgPool) {
-        let user_id = seed_person_using_two_apps(&db_pool).await;
-        let ended_session_ids = [Uuid::now_v7(), Uuid::now_v7()];
-        let mut connection = db_pool.acquire().await.expect("a connection");
-
-        let message_ids = QueueAppMessages::new()
-            .execute_for_ended_sessions(&mut connection, user_id, &ended_session_ids)
-            .await
-            .expect("queueing should succeed");
-
-        assert_eq!(message_ids.len(), 4);
-        let queued_pairs: Vec<(String, Option<Uuid>)> = queued_rows(&db_pool)
-            .await
-            .into_iter()
-            .map(|(client_id, _, _, sid)| (client_id, sid))
-            .collect();
-        for client_id in ["daibx", "study-aid"] {
-            for ended_session_id in ended_session_ids {
-                assert!(queued_pairs.contains(&(String::from(client_id), Some(ended_session_id))));
-            }
-        }
     }
 
     #[sqlx::test]

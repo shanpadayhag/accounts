@@ -2,6 +2,7 @@ use std::env;
 
 use lettre::Address;
 
+use crate::core::config::origin_secret::{MIN_ORIGIN_SECRET_LENGTH, OriginSecret};
 use crate::core::config::smtp_settings::{SmtpSettings, SmtpSettingsError};
 use crate::core::security::id_token_keyring::{IdTokenKeyring, IdTokenKeyringError};
 use crate::core::security::totp_secret_cipher::{TotpKeyring, TotpKeyringError};
@@ -21,6 +22,7 @@ pub struct AppConfig {
     pub deployment: Deployment,
     pub database_url: String,
     pub app_origin: String,
+    pub origin_secret: Option<OriginSecret>,
     pub totp_keyring: TotpKeyring,
     pub id_token_keyring: IdTokenKeyring,
     pub hibp_api_base_url: String,
@@ -36,6 +38,8 @@ pub enum AppConfigError {
     Missing(&'static str),
     #[error("DEPLOYMENT must be local, dev or prod")]
     InvalidDeployment,
+    #[error("ORIGIN_SECRET must be at least {MIN_ORIGIN_SECRET_LENGTH} characters")]
+    ShortOriginSecret,
     #[error("{0} is not a valid origin")]
     InvalidOrigin(String),
     #[error("CONTACT_EMAIL must be one email address")]
@@ -50,10 +54,15 @@ pub enum AppConfigError {
 
 impl AppConfig {
     pub fn from_environment() -> Result<Self, AppConfigError> {
+        let deployment = parse_deployment(&read_required_variable("DEPLOYMENT")?)?;
         Ok(Self {
-            deployment: parse_deployment(&read_required_variable("DEPLOYMENT")?)?,
+            deployment,
             database_url: read_required_variable("DATABASE_URL")?,
             app_origin: parse_origin(&read_required_variable("APP_ORIGIN")?)?,
+            origin_secret: parse_origin_secret(
+                deployment,
+                read_optional_variable("ORIGIN_SECRET"),
+            )?,
             totp_keyring: TotpKeyring::parse(
                 &read_required_variable("TOTP_KEYS")?,
                 &read_required_variable("TOTP_KEY_CURRENT")?,
@@ -86,6 +95,19 @@ pub fn parse_deployment(deployment_text: &str) -> Result<Deployment, AppConfigEr
         "dev" => Ok(Deployment::Dev),
         "prod" => Ok(Deployment::Prod),
         _ => Err(AppConfigError::InvalidDeployment),
+    }
+}
+
+pub fn parse_origin_secret(
+    deployment: Deployment,
+    origin_secret_text: Option<String>,
+) -> Result<Option<OriginSecret>, AppConfigError> {
+    match origin_secret_text {
+        Some(origin_secret_text) => OriginSecret::new(origin_secret_text)
+            .map(Some)
+            .ok_or(AppConfigError::ShortOriginSecret),
+        None if deployment == Deployment::Local => Ok(None),
+        None => Err(AppConfigError::Missing("ORIGIN_SECRET")),
     }
 }
 
@@ -130,6 +152,7 @@ pub mod test_support {
             deployment: Deployment::Local,
             database_url: String::from("postgres://unused"),
             app_origin: String::from("http://localhost:9123"),
+            origin_secret: None,
             totp_keyring: TotpKeyring::parse(
                 "v1:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
                 "v1",
@@ -167,6 +190,28 @@ mod tests {
         assert_eq!(parse_deployment(" dev ").ok(), Some(Deployment::Dev));
         assert_eq!(parse_deployment("local").ok(), Some(Deployment::Local));
         assert!(parse_deployment("production").is_err());
+    }
+
+    #[test]
+    fn needs_an_origin_secret_everywhere_but_on_a_laptop() {
+        let long_secret = || Some("s".repeat(MIN_ORIGIN_SECRET_LENGTH));
+
+        assert!(matches!(
+            parse_origin_secret(Deployment::Local, None),
+            Ok(None)
+        ));
+        assert!(matches!(
+            parse_origin_secret(Deployment::Prod, long_secret()),
+            Ok(Some(_))
+        ));
+        assert!(matches!(
+            parse_origin_secret(Deployment::Dev, None),
+            Err(AppConfigError::Missing("ORIGIN_SECRET"))
+        ));
+        assert!(matches!(
+            parse_origin_secret(Deployment::Prod, Some(String::from("short"))),
+            Err(AppConfigError::ShortOriginSecret)
+        ));
     }
 
     #[test]

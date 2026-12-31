@@ -7,7 +7,10 @@ use crate::core::security::totp_secret_cipher::TotpKeyring;
 use crate::core::state::AppState;
 use crate::features::account::error::AccountError;
 use crate::features::app_messages::actions::deliver_app_messages::DeliverAppMessages;
-use crate::features::app_messages::actions::queue_app_messages::QueueAppMessages;
+use crate::features::app_messages::actions::queue_app_messages::{
+    AppMessageAudience, QueueAppMessages,
+};
+use crate::features::app_messages::entities::app_message::AppMessageKind;
 use crate::features::auth_challenges::actions::claim_auth_challenge_attempt::ClaimAuthChallengeAttempt;
 use crate::features::auth_challenges::actions::delete_auth_challenge::DeleteAuthChallenge;
 use crate::features::auth_challenges::entities::auth_challenge::AuthChallengePurpose;
@@ -124,10 +127,12 @@ impl<'a> ConfirmAuthenticatorReplacement<'a> {
             .await?;
         let queued_message_ids = self
             .queue_app_messages
-            .execute_for_ended_sessions(
+            .execute(
                 &mut confirm_transaction,
+                AppMessageAudience::EveryGrantedApp,
                 current_session.user_id,
-                &ended_session_ids,
+                AppMessageKind::Logout,
+                None,
             )
             .await?;
         let forgotten_device_count = self

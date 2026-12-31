@@ -28,7 +28,11 @@ async fn request_reset(db_pool: &PgPool, email: &str) -> Response<Body> {
     .await
 }
 
-async fn complete_reset(db_pool: &PgPool, link_token: &str, password: &str) -> Response<Body> {
+pub(crate) async fn complete_reset(
+    db_pool: &PgPool,
+    link_token: &str,
+    password: &str,
+) -> Response<Body> {
     post_form(
         build_test_app(db_pool.clone()),
         "/reset-password",
@@ -38,7 +42,10 @@ async fn complete_reset(db_pool: &PgPool, link_token: &str, password: &str) -> R
     .await
 }
 
-async fn reset_link_token(db_pool: &PgPool, signed_in_person: &SignedInPerson) -> String {
+pub(crate) async fn reset_link_token(
+    db_pool: &PgPool,
+    signed_in_person: &SignedInPerson,
+) -> String {
     let request_response = request_reset(db_pool, &signed_in_person.email).await;
     assert_eq!(request_response.status(), StatusCode::OK);
     latest_link_token(&signed_in_person.email, 2).await

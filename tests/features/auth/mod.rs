@@ -2,7 +2,7 @@ mod authenticator_setup;
 mod cross_site_forms;
 mod email_limits;
 mod known_browsers;
-mod password_reset;
+pub(crate) mod password_reset;
 mod resend_verification_email;
 mod session;
 mod sign_in;

@@ -54,7 +54,7 @@
 </div>
 </section>
 <section class="section" id="password">
-<div class="section-head"><h2>Password</h2><p>Changing it signs you out on your other devices, in every app.</p></div>
+<div class="section-head"><h2>Password</h2><p>Changing it signs you out of every app, and of Accounts on your other devices. In this browser, open the app again to sign back in.</p></div>
 <form class="stack" method="post" action="/account/password">
 <input type="email" name="username" autocomplete="username" value="{{ profile.email }}" hidden>
 <div class="row-2">
@@ -80,7 +80,7 @@
 <div class="stack">
 <div class="fact"><div><strong>Authenticator app</strong><span>Asks for a code on every new browser</span></div><span class="status">On</span></div>
 <form class="stack" method="post" action="/account/authenticator/replace">
-<p class="hint">Got a new phone? Replace it here. Your old app stops working, and you're signed out on your other devices.</p>
+<p class="hint">Got a new phone? Replace it here. Your old app stops working, and you're signed out of every app, and of Accounts on your other devices.</p>
 <div class="row-2">
 <div class="field">
 <label for="authenticator-password">Current password</label>
